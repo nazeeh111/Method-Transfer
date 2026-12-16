@@ -27,7 +27,7 @@ To verify this with donor files physically absent from the working directory, ru
 PYTHON="$(command -v python)" sh scripts/replay-clean.sh
 ```
 
-This clones the current Git revision into a new directory under ignored `work/`. Its sparse checkout contains the recipient package, weights, one program, meter and two sets of receipts. The script uses a fresh home directory, strips inherited credentials and checks for modifications before and after both replays. It accepts an optional Git URL and expected SHA to test a remote revision. The Python runtime also rejects donor file opens, donor imports, network connections and subprocesses during play. These checks prevent accidental dependencies. They are not an operating-system security boundary.
+This clones the current Git revision into a new directory under ignored `work/`. Its sparse checkout contains the recipient package, weights, one program, meter and two sets of receipts. The script runs both readers on the isolated block in this checkout and again on the entire cohort in a second, explicitly enumerated export with no Git metadata. It uses a fresh home directory, strips inherited credentials and checks for modifications before and after replay. It accepts an optional Git URL and expected SHA to test a remote revision. The Python runtime also rejects donor file opens, donor imports, network connections and subprocesses during play. These checks prevent accidental dependencies. They are not an operating-system security boundary.
 
 The reference batch shape matters. In one smaller attention replay, a nearly tied uncertainty score changed the third probe. Changing the matrix dimensions can change CPU rounding and later adaptive choices. See [shape sensitivity](evidence/precision.json). We require exact discrete actions on the reference runtime and compare saved numerical state within an absolute tolerance of 0.000002. Cross-platform changes should be investigated and reported.
 
@@ -112,7 +112,7 @@ python -m mt.sensitivity
 python -m donor.probe_source
 ```
 
-Keep carry and reset in different processes. For the generated independent episodes, follow [external/README.md](external/README.md), including the reinvestment run and the separate native replay. With those files in place, run `python -m mt.rebuild`. Only a complete new study should create its own receipt manifest using `python scripts/receipts.py --seal`. Runtimes, numerical sensitivity and checksum changes belong to that new study.
+Keep carry and reset in different processes. The source diagnostic evaluates each submitted procedure, all five of its proposals and one random program per search on the same 32 new source instances. It compares the final submission with the first proposal, the proposal that scored highest during discovery, and the mean of all five. It sends no information back to the learner. For the generated independent episodes, follow [external/README.md](external/README.md), including the reinvestment run and the separate native replay. With those files in place, run `python -m mt.rebuild`. Only a complete new study should create its own receipt manifest using `python scripts/receipts.py --seal`. Runtimes, numerical sensitivity and checksum changes belong to that new study.
 
 ## Where the records live
 

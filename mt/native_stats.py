@@ -5,9 +5,11 @@ from pathlib import Path
 
 import numpy as np
 
+from .budget import DEV, LIMIT, QUERIES, REUSE
 from .design import EXTERNAL_GIT, FAMILIES, METHODS, RUNS, extra, program
 from .format import load, save
-from .stats import uncertainty
+from .net import macs
+from .stats import DRAWS, SEED, uncertainty
 
 METRICS = (
     "calibrated_accuracy",
@@ -18,6 +20,82 @@ METRICS = (
     "mean_regret",
     "cumulative_utility",
 )
+
+
+def native_charge(meter, reinvest):
+    """Project native readout to the frozen horizon, preserving original development.
+
+    Each of twelve windows uses eight candidate and eight action predictions.
+    This projection is separate from the count of episodes actually evaluated.
+    """
+    workload = 12 * (8 + 8)
+    cap = LIMIT + sum(macs(m) for m in FAMILIES) * (REUSE * workload + DEV * QUERIES) // 2
+    rows = []
+    for name, record in meter.items():
+        method = name.split("-", 1)[1]
+        costs = record["ledgers"]
+        upfront = costs["attention"]["discovery"]
+        assert costs["gru"]["discovery"] == upfront
+        development = sum(y["development"] for y in costs.values()) // 2
+        practice = sum(macs(m) for m in FAMILIES) * REUSE * 96 // 2
+        scoring = 0
+        for m in FAMILIES:
+            bonus = extra(m, method) if reinvest else 0
+            scoring += REUSE // 2 * macs(m) * (96 + bonus)
+        total = upfront + development + practice + scoring
+        assert total <= cap
+        if reinvest:
+            assert (cap - total) / cap < 0.001
+            # Difference from the primary panel is precisely 128 fewer inputs
+            # on each of the H projected native deployments.
+            original = sum(y["total"] for y in costs.values()) // 2
+            assert original - total == (QUERIES - workload) * REUSE // 2 * sum(
+                macs(m) for m in FAMILIES
+            )
+        rows.append(
+            {
+                "id": name,
+                "discovery": upfront,
+                "development": development,
+                "practice": practice,
+                "scoring": scoring,
+                "total": total,
+                "remainder": cap - total,
+                "residual_fraction": 1 - total / cap,
+            }
+        )
+    return {
+        "horizon": REUSE,
+        "cap": cap,
+        "reinvest": reinvest,
+        "rows": rows,
+        "worst_gap": max(r["residual_fraction"] for r in rows),
+    }
+
+
+def crossed_sensitivity(delta, labels):
+    """Treat domains and rule families as separate sampled factors.
+
+    Preserve the two episodes of each cell and both readers as a block. The
+    primary interval instead resamples intact domain-by-rule cells.
+    """
+    pairs = [label.split("/") for label in labels]
+    domains = sorted({d for d, _ in pairs})
+    rules = sorted({r for _, r in pairs})
+    if pairs != [[d, r] for d in domains for r in rules] or delta.shape[1] != len(labels):
+        raise ValueError("expected a complete ordered crossing of domains and rules")
+    array = delta.reshape(len(delta), len(domains), len(rules))
+    g = np.random.default_rng(SEED + 2)
+    w = [g.multinomial(n, np.full(n, 1 / n), size=DRAWS) / n for n in array.shape]
+    values = np.einsum("ijr,bi,bj,br->b", array, *w, optimize=True)
+    return {
+        "mean": float(array.mean()),
+        "low": float(np.quantile(values, 0.025)),
+        "high": float(np.quantile(values, 0.975)),
+        "domains": domains,
+        "rules": rules,
+        "draws": DRAWS,
+    }
 
 
 def native(winner, reinvest=False):
@@ -37,6 +115,7 @@ def native(winner, reinvest=False):
         assert data["model"] == m and data["program"] == code
         assert [e["id"] for e in data["episodes"]] == ids
         assert data["predictions"] == len(ids) * (192 + budget) and data.get("bonus", 0) == budget
+        assert data["macs"] == data["predictions"] * macs(m) and data["api_usd"] == 0
         cells = {k: [] for k in labels}
         accounting[str(p)] = {
             k: data[k] for k in ("macs", "cpu", "seconds", "api_usd", "predictions")
@@ -71,11 +150,17 @@ def native(winner, reinvest=False):
         return report
 
     result = {m: summary(x) for m, x in zip(METHODS, values, strict=True)}
-    result["delta"] = summary(values[0] - values[METHODS.index(winner)])
+    delta = values[0] - values[METHODS.index(winner)]
+    result["delta"] = summary(delta)
+    result["domain_rule_sensitivity"] = crossed_sensitivity(delta[..., 0].mean(1), labels)
+    assert np.isclose(
+        result["domain_rule_sensitivity"]["mean"], result["delta"]["calibrated_accuracy"]["mean"]
+    )
     result["corroboration"] = result["delta"]["calibrated_accuracy"]["low"] > 0
     result["unique_work"] = {
         k: sum(v[k] for v in accounting.values()) for k in next(iter(accounting.values()))
     }
+    result["projection"] = native_charge(load("evidence/meter.json"), reinvest)
     result.update(episodes=len(ids), unique_readers=get.cache_info().misses, winner=winner)
     return result
 

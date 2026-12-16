@@ -3,8 +3,6 @@
 import argparse
 from pathlib import Path
 
-import numpy as np
-
 from . import (
     account,
     analyze,
@@ -17,37 +15,8 @@ from . import (
     selection_audit,
     sensitivity,
 )
-from .design import METHODS, RUNS, program
-from .format import AREA, CASES, canonical, digest, load, rng, save
-from .stats import uncertainty
-
-
-def recorded_source():
-    result = {}
-    cache = {}
-    mapped = {}
-    for m in (*METHODS, "random"):
-        rows = []
-        for i in range(RUNS):
-            code = (
-                program(m, i)
-                if m != "random"
-                else "".join(str(x) for x in rng("random program", i).integers(1, 7, 4))
-            )
-            if code not in cache:
-                cache[code] = load("evidence/source_check/" + code + ".json")
-            rec = cache[code]
-            assert rec["program"] == code and rec["worlds"] == 32
-            rows.append(np.asarray(rec["counts"]) / CASES)
-        mapped[m] = np.stack(rows)
-    for m, a in mapped.items():
-        result[m] = {
-            "area": uncertainty(a @ AREA)[0],
-            "delta": uncertainty((mapped["transfer"] - a) @ AREA)[0],
-            "gain": uncertainty(a[:, :, -1] - a[:, :, 0])[0],
-        }
-    result["physical_macs"] = sum(r["macs"] for r in cache.values())
-    return result
+from .format import canonical, digest, load, save
+from .source_audit import recorded_source
 
 
 def same(path, obj):

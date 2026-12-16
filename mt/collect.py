@@ -33,7 +33,13 @@ def isolate():
             raise PermissionError("offline recipient")
         if event == "open" and isinstance(args[0], (str, bytes)):
             path = Path(os.fsdecode(args[0]))
-            if set(path.parts) & {"donor", "discovery", ".ollama"} or path.suffix in {
+            if set(path.parts) & {
+                "donor",
+                "discovery",
+                "replication",
+                ".git",
+                ".ollama",
+            } or path.suffix in {
                 ".gguf",
                 ".env",
             }:
