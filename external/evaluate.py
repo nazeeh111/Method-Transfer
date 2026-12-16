@@ -20,7 +20,7 @@ from mt.design import FAMILIES,program,METHODS,RUNS,EXTERNAL_GIT
 from mt.reader import Reader
 
 METRICS=('action_accuracy','calibrated_accuracy','dynamic_post_rule_accuracy',
-         'partial_credit_accuracy','mean_utility','mean_regret','cumulative_utility',
+         'partial_credit_accuracy','partial_credit_random_baseline','mean_utility','mean_regret','cumulative_utility',
          'action_case_count','probe_count','completion_rate','invalid_calls')
 
 
