@@ -41,26 +41,27 @@ def repeat(root, run, arm, engine_class=Engine):
         if (prior["reference_sha"], prior["repeat_sha"]) != (fingerprint, fingerprint):
             raise ValueError("invalid replication checkpoint")
         return
-    with tempfile.TemporaryDirectory(dir="work") as tmp:
-        trial = Path(tmp) / "discovery"
-        trial.mkdir()
-        launch = time.perf_counter()
-        parent = time.process_time()
-        before = cpu()
-        engine = engine_class()
-        try:
-            if arm == ARM:
-                search(engine, trial, run)
-            else:
-                discover(engine, trial, run, arm)
-        finally:
-            engine.close()
-        child = cpu() - before
-        host = time.process_time() - parent
-        wall = time.perf_counter() - launch
-        updated = load(trial / name)
-        value = stable(updated)
-        procedure = load(trial.parent / "procedures" / name)
+    # Keep the full independent trace in ignored work storage. Publication of
+    # its hash must never depend on deletion privileges or cleanup timing.
+    trial = Path(tempfile.mkdtemp(dir="work", prefix="live-")) / "discovery"
+    trial.mkdir()
+    launch = time.perf_counter()
+    parent = time.process_time()
+    before = cpu()
+    engine = engine_class()
+    try:
+        if arm == ARM:
+            search(engine, trial, run)
+        else:
+            discover(engine, trial, run, arm)
+    finally:
+        engine.close()
+    child = cpu() - before
+    host = time.process_time() - parent
+    wall = time.perf_counter() - launch
+    updated = load(trial / name)
+    value = stable(updated)
+    procedure = load(trial.parent / "procedures" / name)
     if fingerprint != value or procedure != original["program"]:
         raise ValueError("the independent model or source trial differed for " + name)
     save(

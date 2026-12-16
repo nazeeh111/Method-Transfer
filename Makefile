@@ -1,6 +1,6 @@
 PYTHON ?= python3
 
-.PHONY: test replay isolated verify analyze audit paper
+.PHONY: test replay isolated verify analyze audit bundle paper
 
 test:
 	$(PYTHON) -m pytest -q
@@ -22,6 +22,9 @@ audit:
 
 analyze:
 	$(PYTHON) -m mt.rebuild
+
+bundle:
+	$(PYTHON) scripts/package_recipient.py --replay
 
 paper:
 	$(PYTHON) paper/build.py

@@ -74,6 +74,39 @@ def physical():
         "calibration": calibration(measured),
         "calibration_repeat": calibration(repeat),
     }
+    again = Path("evidence/training_repeat.json")
+    if again.is_file():
+        models_new = load(again)["models"]
+        assert all(
+            models_new[f]["sha256"] == m["sha256"] for f, m in zip(FAMILIES, models, strict=True)
+        )
+        totals["pretraining_repeat"] = {
+            "cpu": sum(a["cpu"] for a in models_new.values()),
+            "seconds": sum(a["seconds"] for a in models_new.values()),
+            "forward_macs": totals["pretraining"]["forward_macs"],
+            "api_usd": sum(a["api_usd"] for a in models_new.values()),
+        }
+    retry = Path("evidence/repeat_recovery.json")
+    if retry.is_file():
+        rec = load(retry)
+        former = load("evidence/discovery/" + rec["id"] + ".json")
+        assert rec["calls"] == len(rec["seconds_by_call"]) == 6 and rec["macs"] == charge(former)
+        assert rec["decoded"] == [c["program"] for c in former["calls"]]
+        totals["verification_retry"] = {**rec, "inference_seconds": sum(rec["seconds_by_call"])}
+    repeats = [load(p) for p in sorted(Path("evidence/replication").glob("*.json"))]
+    if repeats:
+        for row in repeats:
+            ref = load(f"evidence/discovery/{row['run']:02}-{row['arm']}.json")
+            assert row["reference_sha"] == row["repeat_sha"]
+            assert row["macs"] == charge(ref) and row["procedure"] == ref["program"]
+            assert row["calls"] == len(row["step_seconds"]) == 6
+            assert row["cpu"] == row["host_cpu"] + row["child_cpu"]
+        totals["fresh_replication"] = summary(repeats)
+        totals["fresh_replication"].update(
+            calls=sum(r["calls"] for r in repeats),
+            source_trials=sum(r["source_trials"] for r in repeats),
+            child_cpu=sum(r["child_cpu"] for r in repeats),
+        )
     for s in (
         "native",
         "native_reinvest",
@@ -82,10 +115,21 @@ def physical():
         "diagnostics/carry",
         "diagnostics/reset",
         "sweep",
+        "terminal",
         "profile",
     ):
         totals[s] = summary(load(p) for p in sorted(Path("evidence", s).rglob("*.json")))
         assert totals[s]["entries"] > 0
+    overhead = {}
+    for m in FAMILIES:
+        for method in METHODS:
+            label = f"{m}-{method}"
+            sample = load(f"evidence/profile/{label}.json")
+            assert sample["tasks"] == 32 and sample["model"] == m
+            assert sample["program"] == program(method, 0) and sample["family"] == "ridge"
+            assert abs(sample["network_cpu"] + sample["other_cpu"] - sample["cpu"]) < 1e-9
+            overhead[label] = sample["other_cpu"] / sample["cpu"]
+    totals["profile"]["outside_forward_fraction"] = overhead
     # Files in native_reinvest only contain the two separately run baselines.
     # Separate physical computations from costs of repeating a cached deployment.
     x = sum(r.get("macs", 0) for r in totals.values())
@@ -97,8 +141,8 @@ def physical():
         "model_api_usd": total_usd,
         "excludes": [
             "training backward pass and optimizer operations",
-            "pretraining forward arithmetic reported separately",
-            "failed pilots, interrupted work before a checkpoint, builds, tests and post-study verification",
+            "both original and verification pretraining forward arithmetic reported separately",
+            "failed pilots, interrupted work before a checkpoint, builds, tests and unmetered post-study checks",
             "the data generator and analysis have no neural inference",
         ],
         "time_note": "Stage seconds can overlap. Discovery CPU uses the measured six-call calibration per search. No time estimate is a billed charge.",

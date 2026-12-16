@@ -30,3 +30,9 @@ The single-expert search spends the same six Qwen calls on three rounds of extra
 The original panel holds out the sector generator. Its boundaries are equivalent to the development cones under a 45-degree orthogonal change of basis, an action permutation and a positive temperature multiplier of 0.65 times the square root of two. This observation was raised by independent code review while trajectories were still being recorded. It rules out describing all four test families as structurally new.
 
 Retain the original four-family analysis, including sectors as a related task. Also report the same paired effects after dropping sectors, with no refitting, horizon change, comparator reselection or reinvestment adjustment. Any claim about unfamiliar tasks must meet the decision criteria on shells, tree and wave together as well as on the full panel. Report the per-reader effects. This is a restriction on interpretation made from generator algebra, before opening held-out performance.
+
+## Supplemental checks specified before held-out scoring
+
+The main budget pays for a complete six-exam trajectory. For a user interested in only one exam, separately retain the actual development allocation and spend the entire test-time reinvestment on 32 cases after exactly k probes. This changes the base test cost from 320 to 8k + 32 predictions. The residual against the new cap is unchanged in MACs. Use the original eight diagnostic blocks and the same informative histories. This checks fixed stopping budgets without changing the primary area, reference or decision.
+
+Further diagnostics compare submissions with the initial, mean and best observed proposals on new source draws only, vary the donor CPU calibration, carry development reselection through the paired bootstrap and check native uncertainty when domains and rules are resampled separately. These diagnostics are descriptive. No held-out performance is used for method, model or horizon choice.

@@ -29,6 +29,8 @@ PYTHON="$(command -v python)" sh scripts/replay-clean.sh
 
 This clones the current Git revision into a new directory under ignored `work/`. Its sparse checkout contains the recipient package, weights, one program, meter and two sets of receipts. The script runs both readers on the isolated block in this checkout and again on the entire cohort in a second, explicitly enumerated export with no Git metadata. It uses a fresh home directory, strips inherited credentials and checks for modifications before and after replay. It accepts an optional Git URL and expected SHA to test a remote revision. The Python runtime also rejects donor file opens, donor imports, network connections and subprocesses during play. These checks prevent accidental dependencies. They are not an operating-system security boundary.
 
+A smaller option is to extract [the recipient-only archive](output/replay/recipient-only.tar.gz). It includes all 12 unchanged transfer procedures, both readers, their scalar ledgers and the matching action records. Run the two commands above at the root of that export. From the full repository, `python scripts/package_recipient.py --check --replay` compares the packaged bytes with the individual files and then runs the full wave cohorts for both readers and the twelfth program in a fresh directory. Rebuild the archive with `python scripts/package_recipient.py`.
+
 The reference batch shape matters. In one smaller attention replay, a nearly tied uncertainty score changed the third probe. Changing the matrix dimensions can change CPU rounding and later adaptive choices. See [shape sensitivity](evidence/precision.json). We require exact discrete actions on the reference runtime and compare saved numerical state within an absolute tolerance of 0.000002. Cross-platform changes should be investigated and reported.
 
 ## 2. Rebuild the analysis
@@ -66,9 +68,10 @@ git archive HEAD mt donor external tests scripts paper requirements.txt splits.j
 cd "$new"
 mkdir -p work
 python -m mt.pretrain
+python scripts/check_pretraining.py --record
 ```
 
-To reuse only the frozen recipient weights instead, include `weights` in the archive and skip pretraining. The two PyTorch state dictionaries contain only float32 arrays. The training job saves optimizer and RNG checkpoints every 200 steps under ignored `work/`. No experimental examples enter pretraining.
+To reuse only the frozen recipient weights instead, include `weights` in the archive and skip pretraining. The two PyTorch state dictionaries contain only float32 arrays. The training job saves optimizer and RNG checkpoints every 200 steps under ignored `work/`. No experimental examples enter pretraining. To independently reconstruct both checkpoints from an existing checkout, use `python scripts/check_pretraining.py`. It copies only the initializer, training loop, networks and numerical primitives into an ignored directory with an empty home. The check compares all checkpoint bytes and non-timing training fields. Pass `--record` when collecting a new receipt for an independent run.
 
 For actual model discovery, obtain the Qwen3-0.6B Q4_K_M GGUF separately. Only the recorded hash below is accepted. The local CPU client uses the batch API from llama.cpp at a fixed revision.
 
@@ -87,13 +90,14 @@ python -m donor.balanced
 python -m donor.calibrate
 python -m donor.calibrate --out evidence/backend_repeat.json
 python -m donor.verify
+python -m donor.replicate --start 0 --stop 1
 ```
 
 The GGUF SHA-256 is `7f4030143c1c477224c5434f8272c662a8b042079a0a584f0a27a1684fe2e1fa`. The build command may place the shared libraries in a platform-specific output directory. Set `LLAMA_LIB` accordingly. We used a CPU-only build with four backend threads. A different backend, quantization or even reduction order may change sampled programs. Check intermediate results against the released traces before comparing scores.
 
 Both calibrations use the first and last prompts from the same three searches and include backend startup. The original study ran the second calibration after an interruption. The second timing is a sensitivity check. Neither time determines the frozen arithmetic allocation.
 
-For a separate repeat with live model inference, run `python -m donor.replicate` with the same backend after discovery. This starts each search from scratch in a fresh process for the backend. It compares every non-timing field with the first search and never updates the original procedure. A test of one group can use `--start 0 --stop 1`. Each completed search has its own checkpoint under `evidence/replication`.
+For a separate repeat with live model inference, run `python -m donor.replicate` with the same backend after discovery. This starts each search from scratch in a fresh process for the backend. It compares every non-timing field with the first search and never updates the original procedure. The study uses `--start 0 --stop 1` to repeat all four arms of the first search group. Omitting the range reruns every group. Each completed search has its own checkpoint under `evidence/replication`. The original verification encountered a temporary-directory cleanup failure after the six decisions of the first repeat. The recovered choices and elapsed times are recorded separately in `evidence/repeat_recovery.json`. We include those six calls in physical work, exclude them from the sample, and require a new complete repeat for the comparison.
 
 The main discovery command covers the source donor, matched blind donor and first Meta-TTL version. The balanced command covers the revised version. Both accept half-open `--start` and `--stop` search ranges, and write a checkpoint after each call. Never assign the same unfinished search to two writers. The recipient jobs below accept `--available` during discovery. Repeat without that option to require completeness. A deterministic duplicate program with the same reader and budget shares its physical execution. The deployment ledger still charges a fresh run.
 
@@ -109,8 +113,11 @@ python -m mt.diagnostics reset
 python -m mt.profile
 python -m mt.precision
 python -m mt.sensitivity
+python -m mt.terminal
 python -m donor.probe_source
 ```
+
+The terminal sensitivity reuses verified probe histories to give the two search-free methods the full reinvestment allowance on a single exam at a time. Each entry in `results/terminal.csv` represents a separate fixed stopping budget. Prices in `results/terminal.json` retain the original development stage.
 
 Keep carry and reset in different processes. The source diagnostic evaluates each submitted procedure, all five of its proposals and one random program per search on the same 32 new source instances. It compares the final submission with the first proposal, the proposal that scored highest during discovery, and the mean of all five. It sends no information back to the learner. For the generated independent episodes, follow [external/README.md](external/README.md), including the reinvestment run and the separate native replay. With those files in place, run `python -m mt.rebuild`. Only a complete new study should create its own receipt manifest using `python scripts/receipts.py --seal`. Runtimes, numerical sensitivity and checksum changes belong to that new study.
 
@@ -120,6 +127,7 @@ Keep carry and reset in different processes. The source diagnostic evaluates eac
 |---|---|
 | [protocol.md](protocol.md), [splits.json](splits.json) | Initial design, pre-score amendments, budgets and splits |
 | [evidence/worlds.jsonl](evidence/worlds.jsonl) | One row per family and matched block, seeds, assignment and input digests |
+| [evidence/replication](evidence/replication) | Separate live searches, fresh backend timings and exact non-timing digests |
 | [evidence/procedures](evidence/procedures) | Canonical programs with no transcripts |
 | [evidence/discovery](evidence/discovery) | Source-only prompts, six-way logits, random draws, tried programs and validation decisions |
 | [evidence/rollouts](evidence/rollouts) | Per-reader checkpoints, stored actions, indices and traces for the diagnostic subset |

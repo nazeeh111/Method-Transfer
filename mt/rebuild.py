@@ -14,6 +14,7 @@ from . import (
     report,
     selection_audit,
     sensitivity,
+    terminal,
 )
 from .format import canonical, digest, load, save
 from .source_audit import recorded_source
@@ -51,6 +52,7 @@ def new_results():
     save("results/external.json", native_stats.native(winner))
     save("results/external_reinvest.json", native_stats.native(winner, True))
     sensitivity.both_calibrations()
+    save("results/terminal.json", terminal.analyze(curves[0]))
     save("results/resources.json", ledger.physical())
     save("results/searches.json", ledger.search_summary())
     primary = load("results/primary.json")

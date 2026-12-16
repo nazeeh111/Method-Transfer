@@ -232,9 +232,30 @@ def tables(
     raw = price["raw"]["break_even"]
     if raw["kind"] != "from":
         raise ValueError("expected savings after positive upfront search cost")
+    terminal = load(results / "terminal.json")
+    fixed_rows = []
+    for b in ("raw", "idea"):
+        for k, score, delta in zip(
+            BUDGETS, terminal[b]["baseline_accuracy"], terminal[b]["delta_by_budget"], strict=True
+        ):
+            fixed_rows.append(
+                {
+                    "probes": k,
+                    "baseline": b,
+                    "baseline_accuracy": score,
+                    "transfer_accuracy": score + delta["mean"],
+                    **columns(delta),
+                }
+            )
+    csvfile(results, "terminal", fixed_rows)
     second = load(results / "sensitivity_repeat.json")
     saved = p["comparisons"][winner]["paired_thresholds"]["0.5"]["interactions_saved"]
+    overhead = resource["stages"]["profile"]["outside_forward_fraction"].values()
     values = {
+        "TerminalRaw": ci(terminal["raw"]["integrated_delta"], True),
+        "TerminalIdea": ci(terminal["idea"]["integrated_delta"], True),
+        "OtherLow": f"{100 * min(overhead):.1f}",
+        "OtherHigh": f"{100 * max(overhead):.1f}",
         "Saved": "$" + f"{saved['mean']:+.2f} [{saved['low']:.2f}, {saved['high']:.2f}]" + "$",
         "FewerFailures": ci(
             p["comparisons"][winner]["paired_thresholds"]["0.5"]["failures_prevented"], True
@@ -296,6 +317,7 @@ def tables(
         "ClockTwo": f"{second['backend_cpu']:.2f}",
         "ExtraRawAttention": sens["cpu"]["raw"]["extra_cpu_matched"]["attention"],
         "ExtraRawGru": sens["cpu"]["raw"]["extra_cpu_matched"]["gru"],
+        "FreshCalls": resource["stages"].get("fresh_replication", {}).get("calls", 0),
         "TallyCalls": resource["stages"]["discovery"]["calls"],
         "StudyTotal": f"{resource['metered_study_macs'] / 1e12:,.1f}",
         "TrainCpu": f"{resource['stages']['pretraining']['cpu']:.1f}",

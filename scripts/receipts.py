@@ -23,6 +23,32 @@ def manifest():
     return "".join(f"{sha(p)}  {p.as_posix()}\n" for p in sorted(paths))
 
 
+def check_replays(envelope):
+    records = json.loads((envelope / "reproduced.json").read_bytes())
+    logs = sorted((envelope / "discovery").glob("*.json"))
+    assert sorted(records) == [p.stem for p in logs]
+    for path in logs:
+        first = json.loads(path.read_bytes())
+        info = records[path.stem]
+        assert info["ledger_sha"] == sha(path) and info["exact"]
+        assert info["procedure"] == first["program"] and info["source_trials"] == len(
+            first["trials"]
+        )
+    fresh = sorted((envelope / "replication").glob("*.json"))
+    for path in fresh:
+        rec = json.loads(path.read_bytes())
+        raw = json.loads((envelope / "discovery" / path.name).read_bytes())
+        del raw["wall"], raw["host_cpu"]
+        for c in raw["calls"]:
+            del c["elapsed"]
+        stable = json.dumps(raw, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()
+        assert rec["reference_sha"] == rec["repeat_sha"] == hashlib.sha256(stable).hexdigest()
+        assert rec["macs"] == records[path.stem]["macs"]
+        assert rec["procedure"] == raw["program"] and rec["api_usd"] == 0
+        assert rec["calls"] == len(raw["calls"]) == 6
+    print("Matched", len(records), "recorded and", len(fresh), "live search replays")
+
+
 def validate():
     envelope = Path("evidence")
     for stage in ["discovery", "procedures"]:
@@ -37,7 +63,17 @@ def validate():
                 )
             elif not (len(doc) == 4 and all(i in "123456" for i in doc)):
                 raise ValueError(path)
-    for folder in ("rollouts", "diagnostics", "sweep"):
+    check_replays(envelope)
+    again = envelope / "training_repeat.json"
+    if again.exists():
+        receipt = json.loads(again.read_bytes())
+        assert len(receipt["inputs"]) == 4 and set(receipt["models"]) == {"attention", "gru"}
+        for path, digest in receipt["inputs"].items():
+            assert path in ("mt/__init__.py", "mt/format.py", "mt/net.py", "mt/pretrain.py")
+            assert digest == sha(Path(path))
+        for m, row in receipt["models"].items():
+            assert sha(Path("weights", m + ".npz")) == row["sha256"] and row["api_usd"] == 0
+    for folder in ("rollouts", "diagnostics", "sweep", "terminal"):
         a = {p.with_suffix("") for p in (envelope / folder).rglob("*.npz")}
         b = {p.with_suffix("") for p in (envelope / folder).rglob("*.json")}
         assert a == b and a
