@@ -2,7 +2,7 @@
 from functools import lru_cache
 from pathlib import Path
 import numpy as np
-from .design import FAMILIES,METHODS,RUNS,program,EXTERNAL_GIT
+from .design import FAMILIES,METHODS,RUNS,program,EXTERNAL_GIT,extra
 from .format import load,save
 from .stats import uncertainty
 
@@ -10,7 +10,7 @@ METRICS=('calibrated_accuracy','action_accuracy','dynamic_post_rule_accuracy',
          'partial_credit_accuracy','mean_utility','mean_regret','cumulative_utility')
 
 
-def native(winner):
+def native(winner,reinvest=False):
     doc=load('evidence/external.json')
     labels=sorted(doc['cells'])
     ids=sorted(doc['successes'])
@@ -18,13 +18,14 @@ def native(winner):
     values=np.empty((len(METHODS),RUNS,len(FAMILIES),len(labels),len(METRICS)))
     accounting={}
     @lru_cache(None)
-    def get(m,code):
-        p=Path('evidence/native')/f'{m}-{code}.json'
+    def get(m,code,budget):
+        root='evidence/native_reinvest' if budget else 'evidence/native'
+        p=Path(root)/f'{m}-{code}.json'
         data=load(p)
         assert data['input_sha']==doc['input_sha'] and data['upstream']==EXTERNAL_GIT
         assert data['model']==m and data['program']==code
         assert [e['id'] for e in data['episodes']]==ids
-        assert data['predictions']==len(ids)*192
+        assert data['predictions']==len(ids)*(192+budget) and data.get('bonus',0)==budget
         cells={k:[] for k in labels}
         accounting[str(p)]={k:data[k] for k in ('macs','cpu','seconds','api_usd','predictions')}
         for e in data['episodes']:
@@ -39,7 +40,7 @@ def native(winner):
     for a,method in enumerate(METHODS):
         for i in range(RUNS):
             for r,m in enumerate(FAMILIES):
-                values[a,i,r]=get(m,program(method,i))
+                values[a,i,r]=get(m,program(method,i),extra(m,method) if reinvest else 0)
     def summary(x):
         report=dict(zip(METRICS,uncertainty(x.mean(1)),strict=True))
         report['readers']={m:uncertainty(x[:,j,:,0])[0] for j,m in enumerate(FAMILIES)}
@@ -56,4 +57,5 @@ def native(winner):
 if __name__=='__main__':
     report=native(load('evidence/selection.json')['winner'])
     save('results/external.json',report)
+    save('results/external_reinvest.json',native(report['winner'],True))
     print('native comparison',report['delta']['calibrated_accuracy'])

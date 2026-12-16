@@ -16,7 +16,7 @@ from runtime.runner import _artifact
 from mt.format import F,canonical,digest,load,save,rng,softmax,pick
 from mt.procedure import empty,choose,write,check
 from mt.collect import isolate
-from mt.design import FAMILIES,program,METHODS,RUNS,EXTERNAL_GIT
+from mt.design import FAMILIES,program,METHODS,RUNS,EXTERNAL_GIT,extra
 from mt.reader import Reader
 
 METRICS=('action_accuracy','calibrated_accuracy','dynamic_post_rule_accuracy',
@@ -98,7 +98,7 @@ class Game:
         return {k:metrics[k] for k in METRICS}
 
 
-def evaluate(reader,code,suite,cfg):
+def evaluate(reader,code,suite,cfg,bonus=0):
     check(code)
     start=time.perf_counter()
     cpu=time.process_time()
@@ -118,7 +118,11 @@ def evaluate(reader,code,suite,cfg):
         mem=write(code,mem,pick(pools,idx),utilities,pick(pred,idx))
         pending=[r['pending_action_batch'] for r in response]
         cases=np.array([a.questions(batch) for a,batch in zip(adapters,pending,strict=True)],dtype=F)
-        acts=reader(code,mem,cases).argmax(-1)
+        # Optional secondary deployment at the primary reuse horizon.
+        # Never buy extra interactions or use evaluation feedback for updates.
+        units=bonus//12+int(t<bonus%12)
+        whole,part=divmod(units,8)
+        acts=reader(code,mem,cases,1+whole,part).argmax(-1)
         for g,a,batch,act in zip(games,adapters,pending,acts,strict=True):
             g.execute('submit_action_batch',a.submit(batch,act))
         decisions.append(acts)
@@ -142,8 +146,12 @@ def main():
     p.add_argument('--model',choices=FAMILIES,nargs='+',default=FAMILIES)
     p.add_argument('--method',choices=METHODS,nargs='+',default=METHODS)
     p.add_argument('--available',action='store_true')
+    p.add_argument('--reinvest',action='store_true')
     p.add_argument('--limit',type=int)
     a=p.parse_args()
+    if a.reinvest:
+        a.method=['raw','idea']
+        a.output=a.output.parent/(a.output.name+'_reinvest')
     isolate()
     cfg=yaml.safe_load(a.config.read_text())
     paths=sorted(a.data.glob('*.episode'))[:a.limit]
@@ -169,7 +177,11 @@ def main():
                 if target.exists():
                     assert load(target)['input_sha']==checksum
                     continue
-                rec=evaluate(reader,code,suite,cfg)
+                bonus=extra(model,method) if a.reinvest else 0
+                rec=evaluate(reader,code,suite,cfg,bonus)
+                if a.reinvest:
+                    rec['bonus']=bonus
+                assert rec['predictions']==len(suite)*(192+bonus)
                 rec['input_sha']=checksum
                 save(target,rec)
                 print('done',target,len(suite),round(rec['seconds'],2),flush=True)
