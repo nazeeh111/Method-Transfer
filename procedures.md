@@ -9,7 +9,7 @@ The portable object is a JSON string of exactly four digits in the range 1 throu
 | 1 | First in random pool | Utility simplex | Oldest | Chronological |
 | 2 | Farthest from memory | One-hot winner | Crowded observation | Nearest last |
 | 3 | Largest Gini impurity | Normalize squares | Smallest top-two gap | Farthest last |
-| 4 | Impurity times 0.1 plus distance, with the sum inside the product | Normalize square roots | Least surprising | Most confident last |
+| 4 | Impurity × (0.1 + distance) | Normalize square roots | Least surprising | Most confident last |
 | 5 | Closest to pool center | Equal mass on top two | Oldest in a largest class | Reverse time |
 | 6 | Disagree with local evidence | Normalize positive part of twice the observation minus prediction | Oldest except first | Nearest four |
 

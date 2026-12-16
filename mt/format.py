@@ -1,8 +1,10 @@
 """Shared deterministic primitives for the experiment and independent replays."""
+
 import hashlib
 import json
 import os
 from pathlib import Path
+
 import numpy as np
 
 BUDGETS = (0, 1, 2, 4, 8, 16)
@@ -13,7 +15,7 @@ AREA = np.array([1, 2, 3, 6, 12, 8], dtype=float) / 32
 
 
 def canonical(obj):
-    return json.dumps(obj, sort_keys=True, separators=(',', ':'), allow_nan=False).encode()
+    return json.dumps(obj, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()
 
 
 def digest(data):
@@ -21,7 +23,7 @@ def digest(data):
 
 
 def seed(*keys):
-    return int.from_bytes(hashlib.sha256(canonical(keys)).digest()[:8], 'little')
+    return int.from_bytes(hashlib.sha256(canonical(keys)).digest()[:8], "little")
 
 
 def rng(*keys):
@@ -31,8 +33,8 @@ def rng(*keys):
 def save(path, obj):
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    tmp = path.with_suffix('.partial')
-    tmp.write_bytes(canonical(obj)+b'\n')
+    tmp = path.with_suffix(".partial")
+    tmp.write_bytes(canonical(obj) + b"\n")
     os.replace(tmp, path)
 
 
@@ -41,8 +43,8 @@ def load(path):
 
 
 def softmax(x):
-    a = np.exp(x-x.max(-1, keepdims=True))
-    return a/a.sum(-1, keepdims=True)
+    a = np.exp(x - x.max(-1, keepdims=True))
+    return a / a.sum(-1, keepdims=True)
 
 
 def pick(x, i):
@@ -50,4 +52,4 @@ def pick(x, i):
 
 
 def dot(x, y):
-    return (x*y).sum(-1)
+    return (x * y).sum(-1)

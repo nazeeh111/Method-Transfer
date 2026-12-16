@@ -1,0 +1,7 @@
+# Install in addition to ../requirements.txt with the pinned upstream source
+# on PYTHONPATH. Generation and local numeric evaluation do not call providers.
+PyYAML==6.0.4
+z3-solver==4.15.3.0
+httpx==0.29.0
+Jinja2==3.1.6
+jsonschema==4.26.0
