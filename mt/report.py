@@ -21,7 +21,7 @@ def ci(x, signed=False):
 def emit(folder, name, rows):
     folder.mkdir(exist_ok=True, parents=True)
     rendered = "\n".join(" & ".join(row) + r" \\" for row in rows)
-    macro = "\newcommand{\\Rows" + name.title() + "}{%\n" + rendered + "%\n}\n"
+    macro = r"\newcommand{\Rows" + name.title() + "}{%\n" + rendered + "%\n}\n"
     (folder / (name + ".tex")).write_text(macro)
 
 
