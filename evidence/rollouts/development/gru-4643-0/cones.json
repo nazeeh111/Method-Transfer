@@ -1,0 +1,1 @@
+{"api_usd":0,"blocks":8,"cpu":0.32265999999999906,"extra":0,"family":"cones","macs":1638400000,"model":"gru","predictions":10240,"program":"4643","seconds":18.230772249997244,"sha256":"737776840b979fd9015ee43c2366840369e3e5f589ca137c10eb2474508df556","split":"development","tasks":32,"weights_sha":"bb2a2731b33f17310ed8e15cc3e0fcdab19d5a89f984a12f91de7dc65ff42265"}
