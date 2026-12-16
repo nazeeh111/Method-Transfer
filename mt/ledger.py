@@ -23,8 +23,23 @@ def physical():
     arms = [m for m in METHODS if m not in ("raw", "idea")]
     source = [load(f"evidence/discovery/{i:02}-{m}.json") for i in range(RUNS) for m in arms]
     measured = load("evidence/backend.json")
-    assert len(measured["replays"]) == 6
-    assert all(x["output_match"] for x in measured["replays"])
+    repeat = load("evidence/backend_repeat.json")
+    for sample in [measured, repeat]:
+        assert len(sample["replays"]) == 6
+        assert all(
+            x["output_match"] and x["max_abs_logit_difference"] == 0 for x in sample["replays"]
+        )
+        assert sample["includes_load_and_teardown"] and sample["api_usd"] == 0
+
+    def calibration(sample):
+        return {
+            "cpu": sample["fresh_child_cpu"],
+            "seconds": sample["seconds"],
+            "calls": len(sample["replays"]),
+            "macs": len(sample["replays"]) * donor_mac(),
+            "api_usd": 0,
+        }
+
     models = [load(f"weights/{m}.json") for m in FAMILIES]
     totals = {
         "pretraining": {
@@ -40,6 +55,8 @@ def physical():
             "seconds": sum(log["wall"] for log in source),
             "cpu_estimate": sum(log["host_cpu"] for log in source)
             + len(source) * measured["fresh_child_cpu"],
+            "cpu_estimate_repeat": sum(log["host_cpu"] for log in source)
+            + len(source) * repeat["fresh_child_cpu"],
             "calls": sum(len(log["calls"]) for log in source),
             "tokens_processed": sum(c["padded"] + 3 for log in source for c in log["calls"]),
             "source_trials": sum(len(log["trials"]) for log in source),
@@ -54,12 +71,8 @@ def physical():
         "shape_check": summary(
             q for x in load("evidence/precision.json").values() for q in x.values()
         ),
-        "calibration": {
-            "cpu": measured["fresh_child_cpu"],
-            "seconds": measured["seconds"],
-            "macs": 6 * donor_mac(),
-            "api_usd": 0,
-        },
+        "calibration": calibration(measured),
+        "calibration_repeat": calibration(repeat),
     }
     for s in (
         "native",
@@ -85,7 +98,7 @@ def physical():
         "excludes": [
             "training backward pass and optimizer operations",
             "pretraining forward arithmetic reported separately",
-            "failed pilots, build tools, tests and post-study verification",
+            "failed pilots, interrupted work before a checkpoint, builds, tests and post-study verification",
             "the data generator and analysis have no neural inference",
         ],
         "time_note": "Stage seconds can overlap. Discovery CPU uses the measured six-call calibration per search. No time estimate is a billed charge.",

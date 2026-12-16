@@ -3,7 +3,7 @@
 from .analyze import load_curves
 from .design import FAMILIES, METHODS
 from .format import load, save
-from .stats import contrast, gate, thresholds
+from .stats import contrast, gate, paired_thresholds, thresholds
 from .worlds import TEST
 
 
@@ -20,6 +20,7 @@ def novel(curves, winner, original):
             report["comparisons"][method] = {
                 "main": est,
                 "pass_all": gate(est),
+                "paired_thresholds": paired_thresholds(panel[0], x),
                 "by_reader": {
                     name: contrast(diff[:, i : i + 1]) for i, name in enumerate(FAMILIES)
                 },

@@ -215,13 +215,30 @@ def tables(
     csvfile(results, "contrasts", contrast_csv)
     csvfile(results, "costs", cost_csv)
     csvfile(results, "cells", cells_csv)
+    csvfile(
+        results,
+        "attainment",
+        [
+            dict(baseline=m, group=group, threshold=q, metric=metric, **columns(row))
+            for group, record in [("all", p), ("unseen", far)]
+            for m, contrast in record["comparisons"].items()
+            for q, outcomes in contrast["paired_thresholds"].items()
+            for metric, row in outcomes.items()
+        ],
+    )
 
     m = cross["matched"]["matrix"]
     price = p["costs"]
     raw = price["raw"]["break_even"]
     if raw["kind"] != "from":
         raise ValueError("expected savings after positive upfront search cost")
+    second = load(results / "sensitivity_repeat.json")
+    saved = p["comparisons"][winner]["paired_thresholds"]["0.5"]["interactions_saved"]
     values = {
+        "Saved": "$" + f"{saved['mean']:+.2f} [{saved['low']:.2f}, {saved['high']:.2f}]" + "$",
+        "FewerFailures": ci(
+            p["comparisons"][winner]["paired_thresholds"]["0.5"]["failures_prevented"], True
+        ),
         "ReferenceArm": NAMES[winner],
         "OriginalArm": NAMES[base],
         "PrimaryGate": "passed" if p["supported"] and far["supported"] else "failed",
@@ -239,6 +256,11 @@ def tables(
         "AucSe": pct(c["area"]["se"]),
         "WinCount": sum(x > 0 for x in c["area"]["by_discovery"]),
         "EqualPoints": ci(c["equal_points"], True),
+        "WithReselection": "$["
+        + pct(select["reselected"]["area"]["low"])
+        + r",\, "
+        + pct(select["reselected"]["area"]["high"])
+        + "]$",
         "SelectionFrequency": f"{100 * select['counts'][winner] / select['draws']:.1f}",
         "LowerLeave": pct(c["area"]["leave_one_discovery"][0]),
         "UpperLeave": pct(c["area"]["leave_one_discovery"][1]),
@@ -262,6 +284,10 @@ def tables(
         "CPURaw": ci(sens["raw"]["cpu_calibrated"]["delta"], True),
         "CPUIdea": ci(sens["idea"]["cpu_calibrated"]["delta"], True),
         "SingleRaw": ci(sens["raw"]["single"]["delta"], True),
+        "CPURawRepeat": ci(second["raw"]["cpu_calibrated"]["delta"], True),
+        "CPUIdeaRepeat": ci(second["idea"]["cpu_calibrated"]["delta"], True),
+        "ClockOne": f"{sens['backend_cpu']:.2f}",
+        "ClockTwo": f"{second['backend_cpu']:.2f}",
         "ExtraRawAttention": sens["cpu"]["raw"]["extra_cpu_matched"]["attention"],
         "ExtraRawGru": sens["cpu"]["raw"]["extra_cpu_matched"]["gru"],
         "TallyCalls": resource["stages"]["discovery"]["calls"],

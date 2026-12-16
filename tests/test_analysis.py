@@ -7,7 +7,7 @@ from mt.budget import TRIAL_COST, charge, donor_mac, plan
 from mt.design import FAMILIES
 from mt.net import macs, make
 from mt.replay import independently_price
-from mt.stats import balance, contrast, gate, thresholds, uncertainty
+from mt.stats import balance, contrast, gate, paired_thresholds, thresholds, uncertainty
 
 
 def test_independent_pricing():
@@ -80,3 +80,21 @@ def test_threshold_first_crossing_and_failures():
     assert y["0.5"]["capped_interactions"]["mean"] == 9
     assert y["0.5"]["attained_cdf"] == [0, 0, 0.5, 0.5, 0.5, 0.5]
     assert y["0.7"]["failed"] == y["0.7"]["attempts"]
+
+
+def test_paired_thresholds_charge_both_failures_and_late_successes():
+    a = np.zeros((3, 2, 2, 4, 4, 2, 6))
+    b = np.zeros_like(a)
+    a[..., 0, -1] = 0.6
+    late = paired_thresholds(a, b)["0.5"]
+    assert late["interactions_saved"]["mean"] == 0
+    assert late["failures_prevented"]["low"] == 1
+    assert late["earlier"]["mean"] == 1
+    b[..., 0, 2] = 0.8
+    earlier = paired_thresholds(a, b)["0.5"]
+    assert earlier["interactions_saved"]["mean"] == -14
+    assert earlier["failures_prevented"]["mean"] == 0
+    assert earlier["later"]["mean"] == 1
+    assert paired_thresholds(a, b)["0.9"]["earlier"]["high"] == 0
+    with pytest.raises(ValueError):
+        paired_thresholds(a, b[:1])

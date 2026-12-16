@@ -19,7 +19,7 @@ from .design import (
 from .diagnostics import ROOT
 from .format import AREA, canonical, digest, load, save
 from .lock import select
-from .stats import balance, contrast, gate, thresholds, uncertainty
+from .stats import balance, contrast, gate, paired_thresholds, thresholds, uncertainty
 from .worlds import TEST, bank
 
 DEST = Path("results")
@@ -104,6 +104,7 @@ def analyze_panel(data, winner):
         comparisons[method] = {
             "main": est,
             "pass_all": gate(est),
+            "paired_thresholds": paired_thresholds(data[0], data[m]),
             "by_reader": {name: contrast(dx[:, i : i + 1]) for i, name in enumerate(FAMILIES)},
             "by_family": {name: contrast(dx[:, :, i : i + 1]) for i, name in enumerate(TEST)},
             "area_cells": (dx[..., 0, :] @ AREA).mean((0, 3, 4)).tolist(),

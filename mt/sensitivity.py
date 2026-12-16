@@ -113,9 +113,9 @@ def run(reader, method, family):
     print("prefixes", m, method, family, queries, "differences", mismatch, flush=True)
 
 
-def cpu_costs():
+def cpu_costs(file="evidence/backend.json"):
     """Host-specific marginal compute. Not a billing estimate."""
-    calibration = load("evidence/backend.json")
+    calibration = load(file)
     clock = calibration["fresh_child_cpu"]
     out = {}
     for method in METHODS:
@@ -134,11 +134,16 @@ def cpu_costs():
     return out
 
 
-def summarize():
+def summarize(calibration="evidence/backend.json", output="results/sensitivity.json"):
     # Doses are picked from costs alone before opening any sensitivity response.
-    cpu = cpu_costs()
+    cpu = cpu_costs(calibration)
     target = cpu["transfer"]["mean_cpu"]
-    info = {"cpu": cpu, "trials": RETENTION_BLOCKS}
+    info = {
+        "cpu": cpu,
+        "trials": RETENTION_BLOCKS,
+        "calibration": calibration,
+        "backend_cpu": load(calibration)["fresh_child_cpu"],
+    }
     for method in ("raw", "idea"):
         records = [verify(location_sweep(m, method, f)) for m in FAMILIES for f in TEST]
         slope = float(np.mean([r["one_increment_cpu"] for r in records])) * (REUSE + DEV)
@@ -154,6 +159,8 @@ def summarize():
             probe_replay_differences=sum(r["different_from_primary"] for r in records),
             probe_replay_total=sum(r["compared"] for r in records),
         )
+        cpu[method]["residual_fraction"] = 1 - cpu[method]["estimated"] / target
+        cpu[method]["clipped"] = any(who[m] != extra(m, method) + change for m in FAMILIES)
     from .analyze import reference, scored
 
     target_curve = np.stack(
@@ -204,7 +211,12 @@ def summarize():
             report[str(h)] = compare({m: plan(m, 0, h)["extra"] for m in FAMILIES})
         info[method] = report
     info["transfer_area"] = float(target_values.mean())
-    save("results/sensitivity.json", info)
+    save(output, info)
+
+
+def both_calibrations():
+    summarize()
+    summarize("evidence/backend_repeat.json", "results/sensitivity_repeat.json")
 
 
 if __name__ == "__main__":
@@ -215,7 +227,7 @@ if __name__ == "__main__":
     if a.score:
         if not Path("evidence/selection.json").is_file():
             raise RuntimeError("development must be locked first")
-        summarize()
+        both_calibrations()
     else:
         isolate()
         for m in FAMILIES:

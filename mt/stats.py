@@ -114,3 +114,31 @@ def balance(upfront, per_task):
         return {"kind": "from", "h": max(1, int(np.ceil(upfront / (-per_task))))}
     limit = int(np.floor(-upfront / per_task))
     return {"kind": "through", "h": limit} if limit >= 1 else {"kind": "never"}
+
+
+def paired_thresholds(treatment, comparator):
+    """Compare first passage without removing pairs that fail to reach a target."""
+    if treatment.shape != comparator.shape:
+        raise ValueError("threshold comparisons require the same world and search axes")
+    result = {}
+    for q in (0.5, 0.7, 0.9):
+        hit = np.stack([a[..., 0, :] >= q for a in (treatment, comparator)])
+        observed = hit.any(-1)
+        first = np.where(observed, hit.argmax(-1), len(BUDGETS))
+        # Failure ranks after a last-budget success. The capped-time statistic
+        # charges 16 for both. This avoids extrapolation past the observed curve.
+        time = np.asarray((*BUDGETS, BUDGETS[-1]))[first]
+        faster = first[0] < first[1]
+        slower = first[0] > first[1]
+        effects = np.stack(
+            (time[1] - time[0], observed[0].astype(int) - observed[1], faster, slower), axis=-1
+        )
+        intervals = uncertainty(effects.mean((1, 2, 4)))
+        result[str(q)] = dict(
+            zip(
+                ("interactions_saved", "failures_prevented", "earlier", "later"),
+                intervals,
+                strict=True,
+            )
+        )
+    return result

@@ -37,10 +37,13 @@ The reference batch shape matters. In one smaller attention replay, a nearly tie
 python scripts/receipts.py
 python -m mt.manifest --verify
 python -m mt.rebuild
+python -m scripts.check_panel
 python -m donor.verify
 ```
 
 The receipt checker covers exact file membership, all compressed arrays, native replays, program identities and hashes. The task audit regenerates the split, verifies score and control digests, and checks input disjointness. The analysis rebuild verifies the development choice before scoring test actions, independently tallies costs, recomputes all statistics, writes CSVs and produces the figure PDFs and LaTeX tables. Use `python -m mt.rebuild --check` to additionally require byte-identical analysis files on a matching runtime. Different math, font or compression libraries can affect serialization.
+
+The NumPy-only check reads the action archives, regenerates the labels with the public generator, integrates with NumPy's trapezoidal rule and recomputes all 30 paired primary endpoint intervals across the two panels. It uses neither the main estimator nor a model runtime. The additional reselection sensitivity resamples the discoveries jointly and the development and test blocks independently, always choosing a comparator using development only. Paired threshold differences retain failures and charge the last budget for each missed target.
 
 The last command re-executes discovery from saved six-way logits. It checks the exact prompt, coupled uniform draws, softmax sampling, source episodes, program decoding and expert selection. It does not rerun Qwen. The calibrated backend repetitions and the from-scratch instructions below cover that separately.
 
@@ -82,10 +85,15 @@ python -m donor.inspect_model
 python -m donor.search
 python -m donor.balanced
 python -m donor.calibrate
+python -m donor.calibrate --out evidence/backend_repeat.json
 python -m donor.verify
 ```
 
 The GGUF SHA-256 is `7f4030143c1c477224c5434f8272c662a8b042079a0a584f0a27a1684fe2e1fa`. The build command may place the shared libraries in a platform-specific output directory. Set `LLAMA_LIB` accordingly. We used a CPU-only build with four backend threads. A different backend, quantization or even reduction order may change sampled programs. Check intermediate results against the released traces before comparing scores.
+
+Both calibrations use the first and last prompts from the same three searches and include backend startup. The original study ran the second calibration after an interruption. The second timing is a sensitivity check. Neither time determines the frozen arithmetic allocation.
+
+For a separate repeat with live model inference, run `python -m donor.replicate` with the same backend after discovery. This starts each search from scratch in a fresh process for the backend. It compares every non-timing field with the first search and never updates the original procedure. A test of one group can use `--start 0 --stop 1`. Each completed search has its own checkpoint under `evidence/replication`.
 
 The main discovery command covers the source donor, matched blind donor and first Meta-TTL version. The balanced command covers the revised version. Both accept half-open `--start` and `--stop` search ranges, and write a checkpoint after each call. Never assign the same unfinished search to two writers. The recipient jobs below accept `--available` during discovery. Repeat without that option to require completeness. A deterministic duplicate program with the same reader and budget shares its physical execution. The deployment ledger still charges a fresh run.
 
@@ -113,7 +121,7 @@ Keep carry and reset in different processes. For the generated independent episo
 | [protocol.md](protocol.md), [splits.json](splits.json) | Initial design, pre-score amendments, budgets and splits |
 | [evidence/worlds.jsonl](evidence/worlds.jsonl) | One row per family and matched block, seeds, assignment and input digests |
 | [evidence/procedures](evidence/procedures) | Canonical programs with no transcripts |
-| [evidence/discovery](evidence/discovery) | Source-only prompts, six-digit logits, random draws, tried programs and validation decisions |
+| [evidence/discovery](evidence/discovery) | Source-only prompts, six-way logits, random draws, tried programs and validation decisions |
 | [evidence/rollouts](evidence/rollouts) | Per-reader checkpoints, stored actions, indices and traces for the diagnostic subset |
 | [evidence/diagnostics](evidence/diagnostics) | Crossed history, bounded state and fresh-process reset records |
 | [evidence/selection.json](evidence/selection.json) | Comparator selection using development files only |

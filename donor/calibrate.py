@@ -1,5 +1,6 @@
 """Repeat six real prompts in a fresh backend. Separate from discovery and scoring."""
 
+import argparse
 import resource
 import time
 from pathlib import Path
@@ -17,6 +18,9 @@ def cpu():
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--out", type=Path, default=Path("evidence/backend.json"))
+    options = parser.parse_args()
     paths = [Path(f"evidence/discovery/00-{arm}.json") for arm in ARMS]
     jobs = [(p.stem, c) for p in paths for c in [load(p)["calls"][0], load(p)["calls"][-1]]]
     start = time.perf_counter()
@@ -41,7 +45,7 @@ def main():
     finally:
         engine.close()
     save(
-        "evidence/backend.json",
+        options.out,
         {
             "fresh_child_cpu": cpu() - before,
             "seconds": time.perf_counter() - start,
