@@ -181,6 +181,8 @@ def main():
     data=load_curves()
     report=analyze_panel(data,winner)
     report['costs']=costs_report(costs)
+    report['original_reference']=lock['original']
+    report['supported']=report['supported'] and report['comparisons'][lock['original']]['pass_all']
     save(DEST/'primary.json',report)
     print('reference',winner,'supports transfer',report['supported'],flush=True)
     print(report['comparisons'][winner]['main']['area'],flush=True)

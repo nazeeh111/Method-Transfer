@@ -3,7 +3,7 @@ from pathlib import Path
 import numpy as np
 from .collect import location,verify
 from .format import AREA,save,load,digest,canonical
-from .design import METHODS,RUNS,key,SPLITS,FAMILIES
+from .design import ORIGINAL,METHODS,RUNS,key,SPLITS,FAMILIES
 from .worlds import bank
 
 
@@ -28,7 +28,8 @@ def select():
                     scores[im,i,ir,j]=entries[str(dest)]['area']
     overall=scores.mean((1,2,3))
     winner=METHODS[1+int(overall[1:].argmax())]
-    return dict(winner=winner,macro=dict(zip(METHODS,overall.tolist())),
+    old=ORIGINAL[1+int(overall[1:len(ORIGINAL)].argmax())]
+    return dict(winner=winner,original=old,macro=dict(zip(METHODS,overall.tolist())),
                 inputs=entries,spec_sha=digest(Path('splits.json').read_bytes()))
 
 

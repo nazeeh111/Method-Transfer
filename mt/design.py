@@ -8,7 +8,8 @@ from .worlds import DEV,TEST
 from .procedure import RAW,IDEA,check
 
 RUNS=12
-METHODS=('transfer','blind','meta','raw','idea')
+ORIGINAL=('transfer','blind','meta','raw','idea')
+METHODS=(*ORIGINAL,'meta4')
 SPLITS={'development':(DEV,8),'test':(TEST,64)}
 RETENTION_BLOCKS=8
 EXTERNAL_GIT='e0bb7073f88d0d2eeb67b72ece4bc8e90981ffd5'
@@ -37,11 +38,11 @@ def key(model,method,i):
 
 def freeze():
     from .format import BUDGETS,CASES,POOL
-    d=dict(version=1,runs=RUNS,methods=METHODS,splits=SPLITS,budgets=BUDGETS,cases=CASES,pool=POOL,
+    d=dict(version=1,runs=RUNS,methods=ORIGINAL,splits=SPLITS,budgets=BUDGETS,cases=CASES,pool=POOL,
            models=FAMILIES,retention=RETENTION_BLOCKS,external=EXTERNAL_GIT,
            inputs='PCG64 via SHA-256, key recipes in mt/worlds.py and mt/format.py',
            units='block count per family, all four rotations, complete twin pairs in test',
-           extras={m:{a:extra(m,a) for a in METHODS} for m in FAMILIES})
+           extras={m:{a:extra(m,a) for a in ORIGINAL} for m in FAMILIES})
     p=Path('splits.json')
     if p.exists() and canonical(load(p))!=canonical(d):
         raise RuntimeError('existing freeze disagrees')

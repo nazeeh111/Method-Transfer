@@ -2,6 +2,7 @@
 import argparse
 from pathlib import Path
 import tempfile
+from .balanced import ARM,search
 from .search import ARMS,GGUF,HEADER,RUNS,discover,sample
 from mt.format import canonical,digest,load,save
 from mt.budget import charge
@@ -30,7 +31,10 @@ def verify_one(path):
     with tempfile.TemporaryDirectory(dir='work',ignore_cleanup_errors=True) as tmp:
         replay=Path(tmp)/'repeat'
         replay.mkdir()
-        discover(Playback(original),replay,original['run'],original['arm'])
+        if original['arm']==ARM:
+            search(Playback(original),replay,original['run'])
+        else:
+            discover(Playback(original),replay,original['run'],original['arm'])
         result=load(replay/path.name)
     for r in [original,result]:
         for k in ['host_cpu','wall']:
@@ -48,7 +52,7 @@ def main():
     out={}
     Path('work').mkdir(exist_ok=True)
     for i in range(RUNS):
-        for method in ARMS:
+        for method in (*ARMS,ARM):
             path=Path('evidence/discovery')/f'{i:02}-{method}.json'
             if a.available and (not path.is_file() or not load(path)['done']):
                 continue
