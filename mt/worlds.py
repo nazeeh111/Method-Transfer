@@ -35,7 +35,7 @@ def rule(family, key, x):
     elif family == 'ridge':
         scores = -np.abs(z[..., :1] - np.array([-1,-.3,.3,1]))
     elif family == 'cones':
-        scores = np.column_stack((z[...,0], -z[...,0], z[...,1], -z[...,1])) if x.ndim==2 else np.stack((z[...,0],-z[...,0],z[...,1],-z[...,1]),-1)
+        scores = np.stack((z[...,0],-z[...,0],z[...,1],-z[...,1]),-1)
     elif family == 'sectors':
         # Linear decision boundaries in a two-dimensional latent plane.
         scores = z[..., :2] @ np.array([[1,1,-1,-1],[1,-1,1,-1]]) * .65
@@ -60,9 +60,9 @@ def rule(family, key, x):
 def start(split, family, block):
     # The visible scene seed has no dependence on any rule. Secrets never enter the reader.
     tag=(split, family, block)
-    public=scene(('scene',tag))
+    public=scene(('scene',split,block))
     scored=('score',tag)
-    independent=('independent',tag)
+    independent=('independent',split,block)
     # Rotation-specific crossed allocation of twin labels to the two practice arms.
     schedule = rng('allocation', tag).integers(0,2,4)
     return public, scored, independent, schedule
@@ -74,7 +74,9 @@ def bank(split, family, blocks):
     for block in blocks:
         public,s,c,schedule=start(split,family,int(block))
         p=rule(family,s,public.pool)
-        alt=rule(family,c,public.pool)
+        support=DEV if split=='development' else TEST
+        other_family=support[int(rng('independent family',split,int(block)).integers(len(support)))]
+        alt=rule(other_family,c,public.pool)
         target=rule(family,s,public.exam).argmax(-1)
         delayed=rule(family,s,public.retest).argmax(-1)
         for k in range(4):

@@ -1,0 +1,18 @@
+# Independent evaluation
+
+This is a generated extension using the official [AdaExploreBench](https://github.com/HKUST-KnowComp/AdaExploreBench/tree/e0bb7073f88d0d2eeb67b72ece4bc8e90981ffd5) sampler, environment and metrics. The hosted 256 test episodes are not bundled. The four template domains in the upstream fixture differ from the published test domains. Results here cannot be compared as leaderboard scores.
+
+Use the pinned checkout in a separate environment with the repository requirements and the upstream Python dependencies. The commands assume a POSIX shell in the root of this project.
+
+```sh
+git clone https://github.com/HKUST-KnowComp/AdaExploreBench.git work/ada
+git -C work/ada checkout --detach e0bb7073f88d0d2eeb67b72ece4bc8e90981ffd5
+python -m pip install -e work/ada
+export PYTHONPATH="$PWD:$PWD/work/ada:$PWD/work/ada/src"
+(cd work/ada && python ../../external/generate.py ../independent)
+python -m external.evaluate
+```
+
+The generator scans each finite core catalog in order, keeps the first two successes and checkpoints both successes and failures. It augments the six-field fixtures with two ineligible distractors as in the upstream tests. The solver has a longer timeout. All numeric acceptance tests, branch sampling, case counts and the released default runtime configuration stay in force. We supply only a generic change description. The language-model-based review and release selection steps of upstream dataset construction are outside this replication.
+
+The adapter uses field ranges from the public specification, feasible typical-range candidates, one probe per window and the returned four utilities. It chooses all eight decisions in a batch together. It discards the action feedback. The native evaluator still returns utilities and masks past evaluation cases. There is no private oracle access in the player, no inserted cold evaluation and no manual change notification. This uses the baseline interface. Provider-only recognition questionnaires are outside the policy evaluation. Scores use the original episode metrics for 12 windows and 96 decisions.
