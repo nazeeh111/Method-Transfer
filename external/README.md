@@ -7,10 +7,13 @@ Use the pinned checkout in a separate environment with the repository requiremen
 ```sh
 git clone https://github.com/HKUST-KnowComp/AdaExploreBench.git work/ada
 git -C work/ada checkout --detach e0bb7073f88d0d2eeb67b72ece4bc8e90981ffd5
-python -m pip install -e work/ada
+python -m pip install -r external/requirements.txt
 export PYTHONPATH="$PWD:$PWD/work/ada:$PWD/work/ada/src"
 (cd work/ada && python ../../external/generate.py ../independent)
+python -m external.seal
 python -m external.evaluate
+python -m external.evaluate --reinvest
+python -m external.rejudge --receipts evidence/rejudged.json
 ```
 
 The generator scans each finite core catalog in order, keeps the first two successes and checkpoints both successes and failures. It augments the six-field fixtures with two ineligible distractors as in the upstream tests. The solver has a longer timeout. All numeric acceptance tests, branch sampling, case counts and the released default runtime configuration stay in force. We supply only a generic change description. The language-model-based review and release selection steps of upstream dataset construction are outside this replication.
