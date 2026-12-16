@@ -1,0 +1,14 @@
+work/
+.venv/
+.DS_Store
+__pycache__/
+.pytest_cache/
+.stackplus-review/
+*.env*
+*.safetensors
+*.gguf
+*.log
+*.aux
+*.out
+*.fls
+*.fdb_latexmk
