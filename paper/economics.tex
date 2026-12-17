@@ -1,0 +1,37 @@
+\section{Compute, reuse and limits}
+\tablehead{Mean work per search and 4,096 deployments. Columns from
+search through total give billions of dense MACs. Search includes source
+play. The final column estimates process CPU-seconds using the first
+backend calibration.}\label{tab:cost}
+{\small\setlength{\tabcolsep}{2pt}\noindent
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+\toprule
+Method & Search & Dev & Practice & Exam & Total & CPU (s)\\
+\midrule
+\RowsCosts
+\bottomrule
+\end{tabular*}\par}
+\smallskip
+\noindent
+The largest mean budget gap was \WorstGap\%. With prediction counts
+fixed, the donor first costs less than reinvested raw history and IDEA at
+\CostThreshold{} deployments. A single-pass raw history has the same
+per-use cost as the donor and no search overhead, so there is no finite
+break-even against it. Local inference incurred US\$0 in model API fees.
+
+\begin{center}
+\includegraphics[width=\linewidth]{figures/reuse.pdf}
+\end{center}
+\figurefoot{Donor minus baseline area over 64 blocks, with reinvestment
+recalculated at each horizon. The diamond marks 4,096 uses. Shading shows
+paired 95\% intervals. Appendix~\ref{sec:work} compares the original subset.}
+
+\lead{Machine sensitivity.} Six donor calls including startup took
+\ClockOne{} CPU-seconds, then \ClockTwo{} when repeated after a restart.
+We repriced extra predictions using both estimates, recipient CPU and
+24-pass timings from eight blocks. Across 64 blocks the area differences
+were \CPURaw{} and \CPURawRepeat{} points against raw history, and
+\CPUIdea{} and \CPUIdeaRepeat{} against IDEA. These estimates cannot
+certify equal wall time.
+
+\lead{Conclusion.} \ConclusionText

@@ -1,0 +1,60 @@
+\section{Procedure execution and model construction}\label{sec:implementation}
+\lead{Input interface.} Sample all primary inputs uniformly from the
+eight-dimensional cube. A case with latent scores $s$ returns the probability vector
+$y=\operatorname{softmax}(2s)$ with the task's action permutation applied.
+A program never receives the unselected responses. We use mean squared
+coordinate distance $d(x,x')=\|x-x'\|_2^2/8$. The pool, current observation
+and reader outputs are transient. Only the ordered array of eight rows persists.
+
+\lead{Instructions.} Given the predicted distribution $p$ on a candidate, the
+uncertainty score is $1-\sum_jp_j^2$. The distance score $d_*$ uses the nearest
+occupied slot, with a common constant when empty. The joint score multiplies
+uncertainty by $0.1+d_*$. Centrality minimizes mean distance to the pool.
+Disagreement uses the $\ell_1$ distance to the evidence average with weights
+proportional to $\exp(-6d)$. Ties go to the first candidate.
+
+The six evidence encodings are $y$, its winner indicator, normalized
+$y^2$, normalized $\sqrt y$, uniform mass on its top two entries and
+normalized $[2y-p]_+$. The last rule places more mass on underpredicted
+outcomes. On overflow, the eviction choices remove the oldest example,
+a member of the closest pair, the smallest top-two margin, the smallest
+local disagreement, a member of the most common class, or the oldest
+non-anchor. The anchor is the first observation. Disagreement compares
+a record with an average over the other records weighted by $\exp(-4d)$
+and compares the new record with $p$. Ordering the rows uses a stable sort. The top-two evidence
+encoding takes the last two indices of NumPy's default ascending
+\texttt{argsort}. Appendix~\ref{sec:explore} checks cutoff ties. Reading a
+subset zeroes unused slots. All readers receive the same fixed-width array.
+
+\lead{Pretraining.} Let $X$ stack eight observations and one query. For each
+independent training problem, draw Gaussian matrices $W\in\R^{8\times32}$
+and $V\in\R^{32\times4}$ with standard normal entries, $b$ uniform on
+$[0,2\pi]^{32}$ and $\lambda$ uniform on $[0.12,0.82]$. Define
+\begin{equation}
+ Z=\tfrac14\cos(\lambda XW+\mathbf{1}b^\top)V .
+\end{equation}
+Keep the final $k$ rows of the context, with $k$ uniform on
+$\{1,\ldots,8\}$. With probability $1/4$ their labels
+are one-hot winners, otherwise they are softmaxes of the rows of $Z$ scaled
+by a common uniform draw on $[0.7,4]$. Optimize query cross-entropy for
+2,400 batches of 256 problems with AdamW and a cosine schedule from
+0.003 to 0.00015. No experimental family contributes training examples.
+
+\lead{Readout.} For each slot, concatenate the stored input and query, their
+elementwise product and absolute difference, the means of product, squared
+difference and absolute difference, the four evidence values and an occupancy
+bit. The attention reader maps each 40-vector through three width-96 SiLU
+layers to four attention logits. Each head averages the evidence, followed
+by a width-32 hidden layer and four outputs. The GRU scans eight rows
+with width 64 and a linear output. Its hidden state is discarded after each
+query. Neither architecture performs gradient updates at evaluation.
+
+\lead{Score functions.} Let $z$ be orthogonal coordinates obtained by QR
+factorization of a Gaussian matrix. Sectors uses $0.65(\pm z_1\pm z_2)$.
+Shells uses $-2|r-r_j|$ at radii $(0.42,0.85,1.17,1.63)$, where $r$ is
+distance in three such coordinates from a center of coordinate standard
+deviation 0.24. Tree chooses three raw coordinates and subtracts thresholds
+uniform on $[-0.18,0.18]$. With residuals $a,b,c$, take all four scores
+$\min(a,\pm b)$ and $\min(-a,\pm c)$. Wave uses
+$\cos(\theta-j\pi/2)$ for $j=0,\ldots,3$, where
+$\theta=2.8z_1+1.5\sin(2.4z_2)+\phi$ and $\phi$ is a uniform phase.

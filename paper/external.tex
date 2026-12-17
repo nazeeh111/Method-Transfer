@@ -1,0 +1,58 @@
+\section{Transfer to an independent environment}
+AdaExploreBench~\cite{ada} alternates exploration with decisions as an
+unannounced change replaces a relevant factor and reverses the direction of
+another. We used its unmodified numerical simulator and metrics. The hosted
+256-episode release was inaccessible from our environment. We therefore
+generated a separate split with upstream code, and make no leaderboard
+comparison.
+
+\lead{Instances.} We used the public fixture templates for finance, logistics,
+manufacturing and retail. For each, the upstream recipe for distractors
+supplied two extra fields so that eight were visible. We took the first two
+numerically certified compound changes in each domain crossed with each of
+additive, conjunctive, disjunctive and lexicographic rules. All 16 cells
+filled. We increased the solver timeout without changing any population
+acceptance criteria. We omitted language-model review of template semantics.
+The 32 resulting episodes are a test of the simulator with limited template
+diversity. They are not a representative sample of the hosted benchmark.
+
+\lead{Native play.} We used the default dynamic \texttt{flip\_50} branch with
+completed cases hidden. At each of 12 windows the policy selects one
+probe from eight feasible samples drawn within the public typical ranges.
+Coordinates are rescaled from public bounds to $[-1,1]$. A common adapter
+takes a softmax of twice the four rounded utilities. The same four
+instructions operate on these inputs. The recipient chooses all eight
+actions together, with no access to the hidden rule or change point.
+Realized utilities are returned. The policy discards them voluntarily.
+There are 96 scored decisions per episode. We use the numerical baseline
+interface, which does not run the optional language-based questionnaires.
+
+\tablehead{Upstream metrics on generated episodes. Calibrated accuracy
+is $(p-p_0)/(1-p_0)$ for native partial credit $p$ and its random baseline
+$p_0$. Scores except mean utility are multiplied by 100. Extra gives the
+calibrated score with the primary reinvestment allowance. Post reports
+post-change action accuracy.}\label{tab:native}
+{\small\setlength{\tabcolsep}{2pt}\noindent
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+Method & Calibrated & Extra & Accuracy & Post & Utility\\
+\midrule
+\RowsNative
+\bottomrule
+\end{tabular*}\par}
+
+\lead{One-pass decision.} The prespecified corroboration test compares the
+donor with IDEA using one pass per action. We average episodes within cells,
+then weight cells, readers and discoveries equally. Resampling discoveries
+and domain--rule cells gives a calibrated difference of \NativeDifference{}
+points. Resampling domains and rules separately gives \NativeCrossed{}.
+Raw accuracy differs by \NativeRaw{} points. At 4,096 deployments including
+development, projected costs differ substantially, \NativeOneDonor{}
+trillion MACs for the donor and \NativeOneBase{} for IDEA.
+
+\lead{Matched-cost sensitivity.} Reinvesting IDEA's savings reduces its
+unspent share from \NativeOneGap\% to \NativeGap\% of the \NativeCap{}
+trillion MAC ceiling. The calibrated difference becomes
+\NativeAugmented{} points. \NativeText{} The independent experiment
+does not corroborate transfer. These prices project the 32 episodes to
+the same horizon as the main panel.

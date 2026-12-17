@@ -1,0 +1,68 @@
+\section{Work accounting and verification}\label{sec:work}
+\lead{Donor.} Each call uses 448 input positions and three more states
+to produce four digits. Only four positions require full vocabulary logits.
+The 311 tensors in the Q4\_K\_M file confirm 28 layers, width $d=1{,}024$,
+16 query heads and eight key--value heads of width 128. The projections
+in each layer cost
+\[
+ P=d(2\cdot2{,}048+2\cdot1{,}024+3\cdot3{,}072)=15{,}728{,}640
+\]
+MACs per state. Including both causal attention products and the output
+projections gives, for $n=451$,
+\begin{equation}
+ 28\big[nP+2\cdot16\cdot128\,n(n+1)/2\big]
+ +4\cdot151{,}936d=210{,}933{,}284{,}864
+\end{equation}
+MACs per call. Each kernel trial adds $320\cdot8(8+4)=30{,}720$
+distance and averaging products. The maximum search has six calls and
+54 trials. The five trials separating the source and blind arms cost less
+than one additional reader prediction per deployment.
+
+\lead{Readers.} Counting the loaded matrices with all eight rows active
+even on cold start gives
+\begin{align*}
+m_{\rm att}&=8(40\cdot96+2\cdot96^2+96\cdot4+4^2)
+                  +20\cdot32=182{,}016 ,\\
+m_{\rm GRU}&=8(40+64)\cdot64\cdot3+64\cdot4=160{,}000 .
+\end{align*}
+The ledger excludes nonlinearities, sorting, data movement, tokenization,
+sampling and bookkeeping. In 12 instrumented 32-task development runs,
+\OtherLow--\OtherHigh\% of play CPU time fell outside neural forward calls.
+The timing analysis includes this work and backend startup and teardown.
+Dense product counts do not establish equal energy or latency.
+
+\lead{A single exam.} Replacing 320 by $8k+32$ predictions per test
+deployment leaves development fixed and concentrates all savings on one
+exam after $k$ probes. Raw history and IDEA can each afford 52 full
+passes plus 14 predictions for attention and 59 plus 16 for the GRU.
+Integrating these six comparisons over all blocks gave
+\TerminalRaw{} points against raw history and \TerminalIdea{} against IDEA.
+
+\tablehead{Donor minus baseline area in points at unchanged prices. We
+extended the sensitivity checks to all 64 blocks after noting an atypically
+large raw-history difference on the first eight. The middle estimate describes the other 56 blocks.}
+{\small\setlength{\tabcolsep}{2pt}\noindent
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+Baseline & First eight & Remaining 56 & Full panel\\
+\midrule
+\RowsSubsets
+\bottomrule
+\end{tabular*}\par}
+
+\lead{Numerical replay.} Reducing the original batch from 64 blocks to
+one changed the third probe and 46 of 1,536 scored actions for the first
+attention program. A batch of eight blocks reproduced all 12,288 actions.
+The GRU agreed at all five reduced sizes tested. Isolated replay fills the original batch with
+copies of one block, checks probes and actions, and recalculates the charge
+one token at a time. At the original allocation, our full-panel sweep changed
+\ReadoutErrors{} of \AuditedReadouts{} scored-rule readouts. Different processors or
+numerical libraries may change closely tied choices.
+
+\lead{Paired inference.} All arms share bootstrap weights. Let $d_i$ and
+$b_j$ count occurrences of discovery $i$ and block $j$ in a draw. For
+a difference $e_{ij}$ averaged over readers, families and rotations, the
+replicate is $\sum_{ij}d_i b_j e_{ij}/(12N)$ with $N=64$ for the full
+panel and $N=8$ for the mechanism checks. We take the 2.5th and 97.5th
+percentiles. All required contrasts must pass. Other intervals are
+descriptive and do not give simultaneous coverage.

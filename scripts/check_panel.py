@@ -52,8 +52,8 @@ def labels(split, family, size):
 
 
 @cache
-def curve(split, family, size, name):
-    path = Path("evidence/rollouts", split, name, family + ".npz")
+def curve(split, family, size, name, root="evidence/rollouts"):
+    path = Path(root, split, name, family + ".npz")
     blob = read(path.with_suffix(".json"))
     if hashlib.sha256(path.read_bytes()).hexdigest() != blob["sha256"]:
         raise RuntimeError("action archive changed")

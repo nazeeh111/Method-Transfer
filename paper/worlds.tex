@@ -1,0 +1,67 @@
+\section{A test that requires new information}\label{sec:world}
+A task maps inputs $x\in[-1,1]^8$ to four utilities. An action is correct if
+it attains the largest utility. At round $t$ the learner sees eight new candidate
+vectors, chooses one and observes its four utilities. After $k$ probes it must
+act on 32 new vectors without observing any outcomes. Each of the six exams
+uses different cases. The learner cannot use the exam cases for practice.
+All methods see the same pools and exams in a matched block.
+
+\lead{Hidden functions.} We draw 64 independent blocks. Each contains four
+scored functions, one per family in Table~\ref{tab:worlds}. Each function
+has an independent, randomly permuted action vocabulary. Four cyclic
+rotations of that vocabulary give four incompatible tasks. They have identical
+public inputs and different correct actions on \emph{every} case. A reader
+starts each task with empty memory. The 64 blocks contain $64\times4\times4
+=1{,}024$ scored tasks. A random assignment for each task, shared across readers and methods,
+determines which of two copies practices under the scored rule.
+
+\tablehead{Test generators. Sectors shares a decision geometry with development.}\label{tab:worlds}
+{\small\noindent\begin{tabular*}{\linewidth}{@{}l@{\extracolsep{\fill}}p{.78\linewidth}@{}}
+\toprule
+Family & How a case is classified before relabeling\\
+\midrule
+Sectors & Signs of two coordinates in a randomly rotated plane.\\
+Shells & Nearest of four radii in a translated three-dimensional subspace.\\
+Tree & One threshold chooses which of two other coordinates to test.\\
+Wave & Phase of a sinusoid with a nonlinear perturbation on a second axis.\\
+\bottomrule
+\end{tabular*}\par}
+
+\lead{Independent practice.} Write $S$ for the scored function including its
+labels, $X$ for the public inputs, $R$ for an independent rule (including an
+independent family draw), and $L$ for a fixed reader and procedure. Independent
+practice uses $R$ for the entire trajectory. Its history obeys
+\begin{equation}
+ i_t=f_L(X_t,M_{t-1}),\qquad
+ u_t=R(X_{t,i_t}),\qquad
+ M_t=g_L(M_{t-1},X_{t,i_t},u_t),\qquad M_0=0 .
+\end{equation}
+As neither function receives a score or a world identifier, induction makes
+the transcript $T$ a function of $(L,X,R)$ alone. Under independent draws,
+$I(S;T\mid L,X)=0$. This is a property of the experimental interface. Public
+simulation seeds would permit a program with access to the generator to
+look up answers. The instruction language has no such operation.
+
+\lead{A built-in check.} We hold $R$ fixed across the 16 scored tasks in a
+block and compare the control inputs, replies, choices, memory states and
+predictions. For any fixed prediction $a$, exactly one rotation $s$ satisfies
+$a=(y+s)\bmod 4$. Consequently cold and control accuracy average exactly
+$1/4$ within every complete rotation group. We verified equality of the control histories and states across all 16
+tasks per block for all 90 distinct reader, program and budget combinations.
+Every rotation group attained the predicted mean.
+
+\lead{Why the pairing matters.} Suppose a particular exam input has correct
+action 2 in the first world. It has actions 3, 0 and 1 in its three companions.
+Seeing the input alone therefore gives a fixed policy one success in four,
+even if its predictions vary across inputs. Under scored practice the feedback
+rotates with the answers. Under independent practice exactly the same evidence
+must serve all four sets of answers. A learner can exploit this evidence to
+learn the independent rule very well and still average only one success in four
+on the scored cases.
+
+\lead{Geometric overlap.} Set $p=(z_1+z_2)/\sqrt{2}$ and
+$q=(z_1-z_2)/\sqrt{2}$. The sector scores are
+$0.65\sqrt{2}(p,q,-q,-p)$, a rotation and rescaling of the development
+cones up to permutation. We retain the planned panel and repeat the analysis
+on the three structurally new families. An independent review identified
+this overlap from the generator before performance was unblinded.

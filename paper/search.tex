@@ -1,0 +1,58 @@
+\section{Source search and baselines}\label{sec:search}
+\lead{Source.} Draw eight random affine functions independently, with slope
+coordinates distributed as $\mathcal N(0,0.45^2)$ and intercepts as
+$\mathcal N(0,0.2^2)$. Each action takes the maximum of a different pair.
+The source player is a fixed kernel smoother with weights proportional
+to $\exp(-4d)$ on the rows a program exposes and a uniform fallback.
+It has no information about the architecture or weights of the target readers.
+
+\lead{Language-model decisions.} Each independent call has 448 input states
+after left padding with newlines. We clear the key--value cache between calls.
+For each of four output tokens we sample among the six allowed digits
+at temperature 1.15. The same pseudorandom uniforms are used in paired
+searches, with a different permutation of each instruction menu for each
+replication. The menus, decoder and trial count are supplied by the experimenter.
+The model chooses all four operations and, in the main arm, which program
+to export. The blind donor sees unscored proposals in place of prior trial
+summaries. The difference includes the effect of presenting the summaries.
+
+\lead{Meta-TTL, first version.} We implement the expert pool of
+Algorithm~2 in the April manuscript~\cite{metav1}. At checkpoint index $j$
+starting at one, let $a_j$ be accuracy. The internal validation objective
+$\sum_j j\,a_j/\sum_j j$ weights later checkpoints more heavily than earlier
+ones. It is used only within Meta-TTL. Initialize six validation experts with
+the raw program. In each of six iterations, sample a parent from the pool,
+run it on a fresh source instance, and ask the donor to revise it. Test the
+candidate on that same instance. A strict local improvement permits a
+six-instance validation, with strict replacement per instance. Reuse exact
+validation scores for duplicate programs. Export the surviving expert with
+highest average validation score.
+
+\lead{Meta-TTL, revised version.} The September manuscript~\cite{metav4}
+maintains one expert. Three iterations use two calls each. The first reports
+the best checkpoint, largest gain, dominant action and checkpoint most
+in need of improvement. The second receives this report and the trajectory
+summary and proposes a new program. For each validation instance divide the
+score difference by the standard deviation of earlier score pairs. When it is
+zero or undefined use the current pair, treating ties as zero. Accept a
+strictly positive mean normalized gain, then record both validation scores
+regardless of selection. We added this version after checking the revision
+history, before inspecting test scores. We report both development selections.
+
+\lead{IDEA-style rules.} The first observation for a class suggests a prototype.
+Form a softmax with logits $-4d$ for observed classes and
+$-10$ for missing prototypes. For each
+candidate, add the $\ell_1$ discrepancy between prototype and reader
+probabilities to 0.4 times the uncertainty of their mean. Test the largest
+score. Update the observed winner's prototype with a running mean. Four rows hold prototypes and counts and four
+hold recent replies. At read time each occupied prototype gets its class
+indicator. This is a numerical analogue of hypothesis revision~\cite{idea}.
+
+\lead{Training and test boundaries.} All validation instances for the
+outer searches are new draws from the envelope generator. The six
+instances are fixed within a search. They are distinct from the development
+set used to select the comparator. For that selection, eight development
+blocks combine the cones described in Section~\ref{sec:world} and a
+second task scoring each action by negative distance from a projected
+coordinate to one of four levels $(-1,-0.3,0.3,1)$. No reader checkpoint
+is chosen on the basis of either split.

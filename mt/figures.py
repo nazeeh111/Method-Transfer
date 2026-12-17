@@ -150,15 +150,15 @@ def contrasts(report, folder):
     a.xaxis.set_major_locator(mpl.ticker.MaxNLocator(nbins=5, min_n_ticks=3))
     a.set_xlabel("Area difference (percentage points)")
     z = 100 * np.array(rows[-1][1]["by_discovery"])
-    x = np.arange(1, len(z) + 1)
+    x = np.arange(len(z))
     b.axhline(0, color=GRAY, lw=0.8, ls="--")
     b.axhline(z.mean(), color=OCHRE, lw=1.15)
     b.vlines(x, 0, z, color="#89A5B0", lw=1.0)
     b.scatter(x, z, s=18, color=BLUE, edgecolor="white", lw=0.4, zorder=4)
-    b.set_xlim(0.35, len(z) + 0.65)
+    b.set_xlim(-0.65, len(z) - 0.35)
     b.set_xticks(x)
     b.tick_params(axis="x", labelsize=7)
-    b.set_xlabel("Search number")
+    b.set_xlabel("Search ID")
     b.set_ylabel("Area difference (pp)", labelpad=3)
     b.grid(axis="y", color=GRID, linewidth=0.6)
     b.yaxis.set_major_locator(mpl.ticker.MaxNLocator(nbins=5, min_n_ticks=3))
@@ -172,7 +172,7 @@ def reuse(s, folder):
     hs = [2048, 4096, 8192, 16384, 32768, 65536]
     x = np.arange(len(hs))
     for m, ax in zip(("raw", "idea"), axes, strict=True):
-        ax.set_title("Against " + NAMES[m], pad=7)
+        ax.set_title("IDEA-style rules" if m == "idea" else "Raw history", pad=7)
         ax.grid(axis="y", linewidth=0.6, color=GRID)
         ax.axhline(0, lw=0.8, ls="--", color=GRAY)
         ax.axvline(1, lw=0.9, ls=":", color=OCHRE)
@@ -198,4 +198,4 @@ def render(panel, sensitivity, folder):
 
 
 if __name__ == "__main__":
-    render(load("results/primary.json"), load("results/sensitivity.json"), Path("paper/figures"))
+    render(load("results/primary.json"), load("results/readout.json"), Path("paper/figures"))

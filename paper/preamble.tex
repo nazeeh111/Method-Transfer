@@ -1,0 +1,34 @@
+\usepackage{iftex}
+\ifPDFTeX
+  \ifdefined\pdftrailerid\pdftrailerid{}\fi
+  \ifdefined\pdfinfoomitdate\pdfinfoomitdate=1\fi
+  \ifdefined\pdfsuppressptexinfo\pdfsuppressptexinfo=15\fi
+  \usepackage[T1]{fontenc}
+  \usepackage{lmodern}
+\fi
+\usepackage[margin=1in,top=.95in,bottom=1in,footskip=.42in]{geometry}
+\usepackage{amsmath,amssymb,booktabs,graphicx,microtype,xcolor}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Can a frozen model teach another how to learn from feedback?},
+  pdfauthor={},pdfsubject={A paired experiment on transfer of learning procedures}}
+\setlength{\parindent}{1.25em}
+\setlength{\emergencystretch}{1em}
+\setlength{\abovedisplayskip}{8pt plus 2pt minus 2pt}
+\setlength{\belowdisplayskip}{8pt plus 2pt minus 2pt}
+\setlength{\abovedisplayshortskip}{4pt plus 2pt}
+\setlength{\belowdisplayshortskip}{5pt plus 2pt}
+\setlength{\floatsep}{10pt}
+\setlength{\textfloatsep}{10pt}
+\setlength{\intextsep}{8pt}
+\renewcommand{\arraystretch}{1.12}
+\setlength{\belowbottomsep}{4pt}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\arxiv}[1]{\href{https://arxiv.org/abs/#1}{arXiv\,#1}}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
+\newcommand{\lead}[1]{\par\smallskip\noindent\textbf{#1}\enspace}
+\newcommand{\noteunder}[1]{\par\vspace{3pt}\noindent\begin{minipage}{\linewidth}\footnotesize #1\end{minipage}\par}
+\newcommand{\tablehead}[1]{\refstepcounter{table}\par\smallskip\noindent{\small\textbf{Table \thetable.} #1}\par\nobreak\smallskip}
+\newcommand{\figurefoot}[1]{\refstepcounter{figure}\par\noindent{\small\textbf{Figure \thefigure.} #1\par}\smallskip}
+\raggedbottom

@@ -1,0 +1,39 @@
+\section{Learning from the scored rule}\label{sec:results}
+\lead{Development selection.} \SelectionText{}
+When we resampled development searches and blocks, it won \SelectionFrequency\% of 10,000 draws.
+Reselecting in each draw gives a test area difference interval of
+\WithReselection{} points. Main intervals fix the comparator.
+
+\begin{center}
+\includegraphics[width=\linewidth]{figures/curves.pdf}
+\end{center}
+\figurefoot{Accuracy after informative practice on 32 fresh questions at each
+budget. Shading shows pointwise 95\% intervals for the two principal arms.
+The horizontal line shows independent practice. All methods start at 25\%
+averaged over incompatible worlds. Individual tasks need not start at chance.}
+
+\tablehead{Full panel, with scores multiplied by 100. Dev is development
+area. The brackets give paired-design 95\% intervals for each test area.
+Final is accuracy after 16 probes. $G$ and $B$ are gains in percentage points.
+Mean weights the six checkpoints equally.}\label{tab:main}
+{\small\setlength{\tabcolsep}{3pt}\noindent
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+\toprule
+Method & Dev & Area $A$ & Final & $G$ & $B$ & Mean\\
+\midrule
+\RowsPrimary
+\bottomrule
+\end{tabular*}\par}
+
+\lead{Primary comparison.} \ResultText{}
+The paired difference in final gain was \GainContrast{} points.
+The information-benefit difference was \AreaContrast{} points,
+identical to the area difference as predicted by Eq.~\eqref{eq:area}.
+Weighting checkpoints equally gave \EqualPoints{} points.
+The donor also fell behind its matched no-source counterpart by area,
+with a difference of \BlindContrast{} points.
+
+\lead{Structurally new tasks.} Omitting sectors leaves shells, tree and
+wave, with the original comparisons and unchanged resource schedule.
+The paired differences were \FarArea{} points in area and
+\FarGain{} points in gain. \FarText

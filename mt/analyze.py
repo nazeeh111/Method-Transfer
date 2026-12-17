@@ -31,8 +31,8 @@ def reference(family):
 
 
 @lru_cache(None)
-def scored(tag, family):
-    dest = location("test", tag, family)
+def scored(tag, family, root=Path("evidence/rollouts")):
+    dest = location("test", tag, family, root)
     log = verify(dest)
     pool, _real, independent, _queries, gold, _, _, alloc = reference(family)
     with np.load(dest, allow_pickle=False) as z:

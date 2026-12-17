@@ -12,7 +12,7 @@ def sha(path):
 
 
 def manifest():
-    paths = [Path("splits.json"), Path("protocol.md")]
+    paths = [Path("splits.json"), Path("protocol.md"), Path("POST_ANALYSIS.md")]
     for base in ("weights", "evidence"):
         for p in Path(base).rglob("*"):
             if p.is_dir():
@@ -49,6 +49,29 @@ def check_replays(envelope):
     print("Matched", len(records), "recorded and", len(fresh), "live search replays")
 
 
+def check_reference(envelope):
+    root = envelope / "reference_feedback"
+    ledger = json.loads((root / "reproduced.json").read_bytes())
+    assert len(ledger) == 12 and len(list((root / "discovery").glob("*.json"))) == 12
+    assert len(list((root / "procedures").glob("*.json"))) == 12
+    for i, r in enumerate(ledger):
+        name = f"{i:02}-transfer.json"
+        path = root / "discovery" / name
+        a = json.loads(path.read_bytes())
+        b = json.loads((envelope / "discovery" / name).read_bytes())
+        assert r["run"] == a["run"] == i and r["ledger_sha"] == sha(path)
+        assert r["program"] == a["program"] == json.loads((root / "procedures" / name).read_bytes())
+        assert r["original"] == b["program"] and r["changed"] == (r["program"] != r["original"])
+        assert (r["calls"], r["source_trials"], r["api_usd"]) == (6, 5, 0)
+        assert r["identical_first"] and len(a["calls"]) == 6 and len(a["trials"]) == 5
+        assert all(t["program"] == "1111" for t in a["trials"])
+        assert all(
+            a["calls"][0][k] == b["calls"][0][k]
+            for k in ["output", "prompt", "logits", "program", "draws"]
+        )
+    print("Matched 12 additional prompt-controlled searches")
+
+
 def validate():
     envelope = Path("evidence")
     for stage in ["discovery", "procedures"]:
@@ -73,10 +96,21 @@ def validate():
             assert digest == sha(Path(path))
         for m, row in receipt["models"].items():
             assert sha(Path("weights", m + ".npz")) == row["sha256"] and row["api_usd"] == 0
-    for folder in ("rollouts", "diagnostics", "sweep", "terminal"):
+    check_reference(envelope)
+    for folder in (
+        "rollouts",
+        "diagnostics",
+        "sweep",
+        "terminal",
+        "ties",
+        "readout",
+        "reference_feedback/rollouts",
+    ):
         a = {p.with_suffix("") for p in (envelope / folder).rglob("*.npz")}
         b = {p.with_suffix("") for p in (envelope / folder).rglob("*.json")}
-        assert a == b and a
+        assert a == b and (a or folder == "reference_feedback/rollouts")
+        if folder == "readout":
+            assert len(a) == 96
         for path in a:
             meta = json.loads(path.with_suffix(".json").read_bytes())
             assert sha(path.with_suffix(".npz")) == meta["sha256"]

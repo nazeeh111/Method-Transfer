@@ -250,12 +250,72 @@ def tables(
             )
     csvfile(results, "terminal", fixed_rows)
     second = load(results / "sensitivity_repeat.json")
+    extended = load(results / "readout.json")
+    follow = load(results / "reference_feedback.json")
+    ties = load(results / "ties.json")
+    costs_extra = load(results / "additional_resources.json")
+    csvfile(
+        results,
+        "repricing",
+        [
+            {
+                "baseline": m,
+                "scenario": name,
+                "extra_attention": v["extra"]["attention"],
+                "extra_gru": v["extra"]["gru"],
+                "first_eight": v["first_eight"],
+                "remaining": v["remaining"],
+                **columns(v["delta"]),
+            }
+            for m in ("raw", "idea")
+            for name, v in extended[m].items()
+            if isinstance(v, dict)
+        ],
+    )
+    comparison_rows = []
+    for title, key0 in [
+        ("Donor minus reference", "original_minus_reference"),
+        ("Donor minus reference, new", "unseen_original_minus_reference"),
+        ("Reference minus blind", "reference_minus_blind"),
+        ("Reference minus IDEA", "reference_minus_selected"),
+    ]:
+        comparison_rows.append(
+            [title, ci(follow[key0]["area"], True), ci(follow[key0]["gain"], True)]
+        )
+    emit(folder, "followup", comparison_rows)
+    subgroup = []
+    for name in ("raw", "idea"):
+        s = extended[name]["4096"]
+        subset = sens[name]["4096"]["delta"]
+        if extended["totals"]["primary"]["differences"] == 0:
+            assert abs(s["delta"]["mean"] - p["comparisons"][name]["main"]["area"]["mean"]) < 1e-12
+        subgroup.append(
+            [NAMES[name], ci(subset, True), f"${s['remaining'] * 100:+.2f}$", ci(s["delta"], True)]
+        )
+    emit(folder, "subsets", subgroup)
+    native_base = {row["id"]: row["total"] for row in nat["projection"]["rows"]}
+    affected = ties["affected"]["transfer"]
     saved = p["comparisons"][winner]["paired_thresholds"]["0.5"]["interactions_saved"]
     misses = p["comparisons"][winner]["paired_thresholds"]["0.5"]["failures_prevented"]
     overhead = resource["stages"]["profile"]["outside_forward_fraction"].values()
     values = {
-        "TerminalRaw": ci(terminal["raw"]["integrated_delta"], True),
-        "TerminalIdea": ci(terminal["idea"]["integrated_delta"], True),
+        "TerminalRaw": ci(extended["raw"]["terminal"]["delta"], True),
+        "TerminalIdea": ci(extended["idea"]["terminal"]["delta"], True),
+        "Cutoffs": f"{affected['cutoffs']:,}",
+        "CutoffTotal": f"{affected['observations']:,}",
+        "CutoffActions": f"{affected['changed_actions']:,}",
+        "ReversedTree": ci(ties["contrasts"][winner]["tree"]["reversed"]["area"], True),
+        "ReversedAll": ci(ties["contrasts"][winner]["full"]["reversed"]["area"], True),
+        "ReferenceChanges": follow["changed"],
+        "YokedArea": ci(follow["reference_feedback"]["area"]),
+        "FollowupWork": f"{costs_extra['supplement_macs'] / 1e12:.2f}",
+        "CombinedWork": f"{costs_extra['combined_metered_macs'] / 1e12:.2f}",
+        "NativeOneBase": f"{native_base['00-' + winner] / 1e12:.4f}",
+        "NativeOneDonor": f"{native_base['00-transfer'] / 1e12:.4f}",
+        "NativeOneGap": f"{100 * (1 - native_base['00-' + winner] / nat['projection']['cap']):.2f}",
+        "AuditedReadouts": f"{extended['totals']['primary']['compared']:,}",
+        "ReadoutErrors": f"{extended['totals']['primary']['differences']:,}",
+        "OneProbe": ci(c["checkpoints"][1], True),
         "OtherLow": f"{100 * min(overhead):.1f}",
         "OtherHigh": f"{100 * max(overhead):.1f}",
         "ExtraProbes": "$"
@@ -318,11 +378,11 @@ def tables(
         "TotalModelCost": f"{price['transfer']['total'] / 1e12:.4f}",
         "CostThreshold": f"{raw['h']:,}",
         "WorstGap": f"{max(r['residual_fraction'] for r in price.values()) * 100:.3f}",
-        "CPURaw": ci(sens["raw"]["cpu_calibrated"]["delta"], True),
-        "CPUIdea": ci(sens["idea"]["cpu_calibrated"]["delta"], True),
+        "CPURaw": ci(extended["raw"]["cpu_calibrated"]["delta"], True),
+        "CPUIdea": ci(extended["idea"]["cpu_calibrated"]["delta"], True),
         "SingleRaw": ci(sens["raw"]["single"]["delta"], True),
-        "CPURawRepeat": ci(second["raw"]["cpu_calibrated"]["delta"], True),
-        "CPUIdeaRepeat": ci(second["idea"]["cpu_calibrated"]["delta"], True),
+        "CPURawRepeat": ci(extended["raw"]["cpu_repeat"]["delta"], True),
+        "CPUIdeaRepeat": ci(extended["idea"]["cpu_repeat"]["delta"], True),
         "ClockOne": f"{sens['backend_cpu']:.2f}",
         "ClockTwo": f"{second['backend_cpu']:.2f}",
         "ExtraRawAttention": sens["cpu"]["raw"]["extra_cpu_matched"]["attention"],
@@ -359,7 +419,7 @@ def main():
         ]
     ]
     tables(data[0], load("evidence/selection.json"), *data[1:], paper, results)
-    render(data[0], data[6], paper / "figures")
+    render(data[0], load(results / "readout.json"), paper / "figures")
 
 
 if __name__ == "__main__":

@@ -55,6 +55,12 @@ if __name__ == "__main__":
         old = load(path)
         assert old["successes"] == rec["successes"]
         assert set(old["records"]) == set(rec["records"])
+        for key, trial in rec["records"].items():
+            # Preserve the complete acceptance/rejection path. Wall times vary.
+            expected = old["records"][key]
+            assert {k: v for k, v in trial.items() if k != "seconds"} == {
+                k: v for k, v in expected.items() if k != "seconds"
+            }, f"changed sampler result at {key}"
     else:
         save(path, rec)
     print("verified", len(rec["successes"]), "episodes in", len(rec["cells"]), "strata")

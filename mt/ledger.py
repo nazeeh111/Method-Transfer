@@ -149,6 +149,49 @@ def physical():
     }
 
 
+def extra_work(primary):
+    """Physical work for checks proposed only after the primary results were seen."""
+    base = Path("evidence/reference_feedback")
+    searches = load(base / "reproduced.json")
+    assert len(searches) == RUNS
+    d = {
+        "reference_discovery": {
+            "calls": sum(r["calls"] for r in searches),
+            "source_trials": sum(r["source_trials"] for r in searches),
+            "seconds": sum(r["seconds"] for r in searches),
+            "macs": sum(r["macs"] for r in searches),
+            "api_usd": sum(r["api_usd"] for r in searches),
+        }
+    }
+    for k, f in [("cpu_estimate", "backend"), ("cpu_estimate_repeat", "backend_repeat")]:
+        d["reference_discovery"][k] = (
+            sum(r["host_cpu"] for r in searches)
+            + RUNS * load("evidence/" + f + ".json")["fresh_child_cpu"]
+        )
+    for stage, folder in [
+        ("reference_recipient", base / "rollouts"),
+        ("cutoff_replay", Path("evidence/ties")),
+        ("full_readout_sweep", Path("evidence/readout")),
+    ]:
+        rows = [load(p) for p in sorted(folder.rglob("*.json"))]
+        d[stage] = summary(rows)
+        d[stage]["tasks"] = sum(r.get("tasks", 0) for r in rows)
+    assert d["full_readout_sweep"]["entries"] == 96
+    assert (
+        d["reference_discovery"]["calls"] == 72 and d["reference_discovery"]["source_trials"] == 60
+    )
+    extra = sum(stage["macs"] for stage in d.values())
+    usd = sum(stage["api_usd"] for stage in d.values())
+    assert usd == 0
+    return {
+        "stages": d,
+        "supplement_macs": extra,
+        "combined_metered_macs": primary["metered_study_macs"] + extra,
+        "combined_model_api_usd": primary["model_api_usd"] + usd,
+        "note": "Metered experimental and diagnostic inference only. Same exclusions as resources.json. Costs are physical, net of cache hits. Logical follow-up charges are in reference_feedback.json.",
+    }
+
+
 def search_summary():
     rows = []
     for i in range(RUNS):

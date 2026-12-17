@@ -1,0 +1,59 @@
+\section{Checks prompted by the results}\label{sec:explore}
+We kept the original decision fixed during these follow-ups. The
+\href{https://github.com/nazeeh111/Method-Transfer/commit/1eafdd2a6c54a2768739b0382648a9b8e61e912d}{primary results and follow-up plan}
+were released before we collected any of the additional donor responses.
+
+\lead{Feedback on a different policy.} The original blind comparison
+changes the wording of the prompt and removes the trial summaries. It
+cannot isolate the value of reporting performance on the donor's own
+proposals. We therefore ran a second control. We kept the original
+prompt template and generated each summary by executing raw history
+(\texttt{1111}) on the same source instance. The donor still saw its own
+sequence of proposed programs. It had no indication that a different
+policy produced the summaries.
+
+Each of the 12 paired searches used the original menu permutations and
+sampling uniforms. We verified equality of the first prompt, logits and
+proposed instructions in every pair. The summaries could differ only after
+that proposal. Each experimental arm used six model calls, five source
+trials, 128 development trajectories and 4,096 test deployments per search.
+We exported the new submissions unchanged to the same two readers, each
+time starting with an empty array. None of the new outcomes could enter
+development selection.
+
+\tablehead{Exploratory paired differences in percentage points.
+Reference denotes feedback from raw history during discovery. The label
+does not prescribe a procedure for the recipient. New drops sectors.}
+{\small\setlength{\tabcolsep}{2pt}\noindent
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrr@{}}
+\toprule
+Comparison & Area & Gain over cold start\\
+\midrule
+\RowsFollowup
+\bottomrule
+\end{tabular*}\par}
+\smallskip
+\noindent
+Changing the source summaries changed the final program in
+\ReferenceChanges{} of 12 searches. The reference-feedback programs
+achieved \YokedArea\% area. \ReferenceText{}
+This intervention changes both the information available and the risk of
+crediting a proposal for another program's performance. It is an exploratory
+test of feedback tied to a policy and cannot identify a general effect of
+truthful information.
+
+\lead{Ties in the evidence.} On the tree task, two actions can have
+exactly the same score in second place. For example, if the root residual
+is $a>0$, $|b|>a$ and $|c|<a$, both actions in the other branch score
+$-a$. Four donor submissions store the top two actions. For these programs
+we found \Cutoffs{} second-place ties in \CutoffTotal{} informative
+observations on tree. Our NumPy 2.3.5 runtime favored the higher index
+in every such tie. The other three test families had no second-place ties
+in their practice pools.
+
+We repeated tree practice from the start, favoring the lower index
+instead and allowing all later probe choices to respond to memory.
+This changed \CutoffActions{} scored actions. The resulting area contrast
+against IDEA was \ReversedTree{} points on tree and \ReversedAll{}
+on the full panel. The tie convention affected individual trajectories
+substantially but had little effect on the aggregate decision.

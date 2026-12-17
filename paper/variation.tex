@@ -1,0 +1,44 @@
+\section{Variation across searches and tasks}
+\begin{center}
+\includegraphics[width=\linewidth]{figures/contrasts.pdf}
+\end{center}
+\figurefoot{Source donor minus \ReferenceArm{} rules in percentage points.
+Left, 95\% paired intervals, retaining whole blocks of incompatible worlds.
+Right, one macro difference per search. The orange line is the average.
+Each search starts afresh.}
+
+The source donor had higher mean area in \WinCount{} of 12 searches
+(ID 08, program \texttt{4643}).
+For the paired area difference, the standard deviation of search means was
+\AucStd{} points and that of block means was \AucBlockStd{} points.
+The crossed bootstrap standard error was \AucSe{} points.
+Leaving out one discovery at a time gave estimates between
+$\LowerLeave$ and $\UpperLeave$ points.
+
+\tablehead{Differences against each baseline. A positive difference favors
+the source donor. New excludes sectors. Only the development-selected
+comparisons and matched donor enter the main decision.}\label{tab:pairs}
+{\small\setlength{\tabcolsep}{2pt}\noindent
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+Comparator & Area (pp) & Gain (pp) & New area (pp)\\
+\midrule
+\RowsContrasts
+\bottomrule
+\end{tabular*}\par}
+
+\tablehead{Different readers. Each contrast uses \ReferenceArm{} and holds
+the reader fixed. New area and new gain omit sectors.}\label{tab:readers}
+{\small\setlength{\tabcolsep}{2pt}\noindent
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+Reader & Area (pp) & New area (pp) & New gain (pp)\\
+\midrule
+\RowsReaders
+\bottomrule
+\end{tabular*}\par}
+
+\lead{Precision and generality.} \VariationText{}
+Both readers missed the decision criterion separately. The two
+checkpoints are fixed. The intervals allow variation in discoveries and
+worlds but cannot describe a population of reader architectures.

@@ -11,10 +11,13 @@ from . import (
     lock,
     manifest,
     native_stats,
+    readout_sensitivity,
+    reference_feedback,
     report,
     selection_audit,
     sensitivity,
     terminal,
+    tie_check,
 )
 from .format import canonical, digest, load, save
 from .source_audit import recorded_source
@@ -73,6 +76,11 @@ def new_results():
             "references": [winner, selection["original"], "blind"],
         },
     )
+    print("Verifying post-analysis checks without altering the decision...", flush=True)
+    save("results/ties.json", tie_check.summarize(curves))
+    save("results/reference_feedback.json", reference_feedback.summarize(curves))
+    save("results/readout.json", readout_sensitivity.summarize(curves))
+    save("results/additional_resources.json", ledger.extra_work(load("results/resources.json")))
     print("Writing tables, CSV and vector figures...", flush=True)
     report.main()
 

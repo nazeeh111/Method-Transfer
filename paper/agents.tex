@@ -1,0 +1,56 @@
+\section{What crosses between models}\label{sec:agents}
+The exported object is a four-digit program in a language of $6^4=1{,}296$
+programs. The digits select one operation per row of Table~\ref{tab:ops}.
+The recipient always makes the final prediction. The same code controls which
+examples it asks to see and what it can read at the next step. A typed parser
+excludes parameters, arbitrary text, executable code and example fields.
+The channel has capacity at most $\log_2(1{,}296)\approx10.34$ bits.
+
+\tablehead{Instruction choices, in canonical order. The search interface independently permutes each menu for every discovery.}\label{tab:ops}
+{\small\noindent\begin{tabular*}{\linewidth}{@{}l@{\extracolsep{\fill}}p{.76\linewidth}@{}}
+\toprule
+Instruction & Six choices\\
+\midrule
+Probe & First, farthest, most uncertain, uncertain and distant, central, or largest disagreement with local evidence.\\
+Interpret & Utility vector, winner, sharpened, smoothed, top two, or positive residual against the reader's prediction.\\
+Keep & Recent, diverse, large margin, surprising, class balanced, or first observation plus recent ones.\\
+Read & Chronological, nearest last, farthest last, confident last, reverse, or up to four nearest observations.\\
+\bottomrule
+\end{tabular*}\par}
+
+\lead{Discovery.} A local Qwen3-0.6B model~\cite{qwen} proposes five
+programs and submits a sixth as its final choice. A kernel reader executes
+each trial on a new instance of one source environment, an upper envelope
+of random affine functions. The donor sees its previous programs, checkpoint
+accuracies and winning labels at queried points. It can repeat an earlier
+program or construct a new one. We neither replace its submission with
+the highest-scoring trial nor choose a favorable discovery. We repeat
+the search 12 times. The matched donor uses identical digit mappings,
+sampling uniforms and inference shapes, with only its own proposals to
+review. It receives no source observations or trial scores.
+
+\lead{Recipients.} We separately train a four-head attention reader
+(23,624 parameters) and a gated recurrent unit, or GRU (20,612 parameters),
+on random Fourier functions. Both are frozen before their first experimental
+task. Neither appears in source search. An observation occupies eight feature
+values and four evidence values. Eight rows of twelve 32-bit floats take 384 bytes. Every
+prediction recomputes the reader from the rows and the current query. There
+is no persistent hidden vector. The readers are specialized neural models,
+and this experiment cannot establish transfer to general-purpose chat models.
+
+\lead{Competitors.} We include two versions of Meta-TTL~\cite{metav1,metav4},
+a raw history of the last eight replies, and an IDEA-style cycle of proposing,
+testing and updating prototype rules~\cite{idea}. The outer searches use the
+same finite language and donor budget. These are task-specific adaptations.
+Appendices~\ref{sec:implementation} and \ref{sec:search} give the update and selection rules.
+
+\lead{A concrete discovery.} In the first search, the donor tried
+\texttt{5245}, \texttt{1146}, \texttt{5641}, \texttt{5245} and \texttt{5641}.
+The two trials of \texttt{5245} achieved areas of 0.470 and 0.362 on
+different source instances. The donor submitted \texttt{3563}, a new
+combination. It asks for the candidate with the most uncertain prediction,
+keeps the two leading actions as equally weighted evidence, protects the first
+observation during eviction, and places the farthest observation last when
+reading. The last instruction can matter for a sequential reader. The
+attention reader is permutation invariant in exact arithmetic. Consequently
+an identical export can affect the two architectures differently.

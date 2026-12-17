@@ -1,0 +1,58 @@
+\section{Equal budgets and a transfer decision}\label{sec:decision}
+One deployment includes 16 probe decisions on pools of eight and six exams
+of 32 questions each. We charge all $320$ reader predictions, including
+unused candidate predictions. Each discovery has $H=4{,}096$ deployments
+across two readers and two practice conditions, plus $V=128$ informative
+development trajectories. Development uses two separate families, nearest
+projected level and largest signed projection. The reuse horizon is fixed
+before scoring. A repeated program is charged for a fresh deployment even
+if its identical experimental records can be reused.
+
+\lead{Compute.} Our common unit is a dense multiply--accumulate (MAC).
+Let $D_a$ be search work for method $a$, including source trials, $m_r$ the
+cost per query for reader $r$, and $D_{\max}$ the maximum allowed search
+work. We spend the unused allowance on $e_{ar}$ additional predictions per
+trajectory. The total for a balanced reader mixture is
+\begin{align}
+ e_{ar}&=\left\lfloor\frac{D_{\max}-D_a}{(H+V)m_r}\right\rfloor ,
+ & C_a(H)&=D_a+\frac{H+V}{2}\sum_r m_r(320+e_{ar}).\label{eq:charge}
+\end{align}
+Readers average probabilities after reversing randomized label and signed
+coordinate permutations. We distribute partial passes across checkpoints.
+No method buys more interactions. The two search-free baselines receive
+1,646 extra predictions for attention and 1,872 for the GRU. Each arm must
+fall within 0.1\% of its ceiling. This criterion concerns model arithmetic.
+Quantization, memory traffic and controller overhead affect elapsed time.
+We report process measurements and a CPU sensitivity analysis separately.
+
+\lead{Estimands.} Let $p^+_{ak}$ and $p^-_{ak}$ denote accuracies after
+$k\in\{0,1,2,4,8,16\}$ probes under scored and independent practice. Equal
+weights apply to discoveries, readers, families, blocks and rotations. We
+integrate linearly in the number of interactions. With $w=(1,2,3,6,12,8)/32$,
+\begin{equation}
+ A_a=w^\top p^+_a,\quad G_a=p^+_{a,16}-p^+_{a,0},\quad
+ B_a=w^\top(p^+_a-p^-_a)=A_a-\tfrac14 .\label{eq:area}
+\end{equation}
+Thus differences in area and information benefit are identical. We also
+report the mean over six equally weighted checkpoints.
+
+\lead{Decision.} Choose the baseline with highest development $A$ across
+all searches. We require positive lower 95\% limits on paired differences
+in $A,G,B$ against that baseline and the no-source donor. We also require superiority over the original winner if the expanded panel changes it. Intervals use 10,000
+paired bootstrap draws with independent multinomial weights on discoveries
+and blocks, multiplied within each cell~\cite{bootstrap}. Each block keeps
+all its task families and rotations together. Inference is conditional on
+the development choice, two frozen readers and four task families.
+
+\lead{Two time scales.} For a threshold $q$, record the first observed $k$
+with accuracy at least $q$. A task that never reaches $q$ is a failure, including
+when the final checkpoint is just below it. This measures interaction cost
+within a task. Reuse measures how often a program is deployed. Holding the
+tested prediction counts fixed, let $U$ be search plus development cost and
+$c$ the mean per-deployment cost. If $c_b>c_a$, the first positive integer
+horizon at which $a$ costs no more than $b$ is
+\[
+ H_{a\le b}=\max\{1,\lceil (U_a-U_b)/(c_b-c_a)\rceil\}.
+\]
+Equal per-use costs never amortize a positive upfront disadvantage.
+Break-even in computation alone makes no prediction about accuracy.

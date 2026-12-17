@@ -1,0 +1,38 @@
+\section{Reproducibility}
+The \href{https://github.com/nazeeh111/Method-Transfer}{accompanying repository}
+contains the two trained readers, four-digit procedures, donor choices
+and logits, generator and split inventory, per-case actions, diagnostic
+histories, budget counters and plotting code. The standalone replay command
+is \texttt{python -m mt.replay}. A separate archive for both readers contains
+all 12 exported programs and omits donor files. A second
+check reconstructs all search decisions from recorded logits and reruns
+source trials. Two fresh runs of six calls reproduced the recorded logits
+exactly on the study host. We also repeated the first group of four searches
+from scratch (\FreshCalls{} calls). Regenerating logits requires the separately
+acquired Qwen3 checkpoint. Retraining with the four training modules alone
+reproduced the 24 recorded loss and accuracy checks and both final weight
+files byte for byte. The numeric benchmark generator uses public
+templates from the pinned repository~\cite{ada}.
+
+\lead{Resource boundary.} The horizon describes one deployment choice.
+The original study used \TallyCalls{} donor calls and \StudyEpisodes{}
+primary and development trajectories after reusing exact matches. The original stages total
+\StudyTotal{} trillion dense MACs, including calibration, fresh search
+repeats, diagnostics and six calls repeated after a cleanup failure.
+Follow-ups, including 72 additional donor calls, add
+\FollowupWork{} trillion, for
+\CombinedWork{} trillion metered in total. Reader pretraining took
+\TrainCpu{} CPU-seconds and is separate. The ledger excludes build tools,
+unrecorded pilots, incomplete steps and release checks. Concurrent process
+clocks overlap.
+
+\lead{Selection and inference.} Procedure search and evaluation have
+different code paths. Prediction files can be generated before all
+searches finish. The \href{https://github.com/nazeeh111/Method-Transfer/commit/150dc15cbe70a70e92fa6fb111b162314454f180}{development lock}
+records the choice and the hashes of all 180 development files.
+The analysis verifies it before computing held-out differences.
+The split, protocol changes and verification commands are documented with
+the code. In the supplemental reselection analysis we share each draw of discoveries
+between development and test, resample their blocks independently and
+evaluate the winner of that development draw. This diagnostic never alters
+the main comparator. The study has no external registration.

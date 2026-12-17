@@ -90,15 +90,20 @@ def main():
     (ROOT / "work").mkdir(exist_ok=True)
     job = Path(tempfile.mkdtemp(dir=ROOT / "work", prefix="tex-"))
     print("Fresh build directory", job, flush=True)
-    archive = OUT / (NAME + "-source.tar.gz")
+    # Keep the previous successful release intact if a compile or render fails.
+    staged = job / "publish"
+    archive = staged / (NAME + "-source.tar.gz")
     count = package(SOURCE, archive)
     built = compile_bundle(archive, job, a.engine, a.bundle)
-    pdf = OUT / (NAME + ".pdf")
+    pdf = staged / (NAME + ".pdf")
     shutil.copyfile(built, pdf)
-    (OUT / "SHA256SUMS").write_text("".join(f"{digest(p)}  {p.name}\n" for p in [archive, pdf]))
+    (staged / "SHA256SUMS").write_text("".join(f"{digest(p)}  {p.name}\n" for p in [archive, pdf]))
     if a.render:
         subprocess.run(["pdftoppm", "-r", "125", "-png", str(pdf), str(job / "page")], check=True)
-    print("Compiled", count, "source files. PDF SHA-256", digest(pdf))
+    OUT.mkdir(parents=True, exist_ok=True)
+    for p in (archive, pdf, staged / "SHA256SUMS"):
+        os.replace(p, OUT / p.name)
+    print("Compiled", count, "source files. PDF SHA-256", digest(OUT / pdf.name))
 
 
 if __name__ == "__main__":

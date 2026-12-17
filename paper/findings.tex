@@ -1,0 +1,69 @@
+\newcommand{\AbstractText}{We tested whether a frozen language model
+could teach other frozen models to learn a new rule in fewer interactions.
+In 12 searches on one environment, Qwen3-0.6B chose how to probe, interpret
+utilities, manage eight memory slots and present evidence. Only these
+instructions reached the recipients, an attention network and a gated
+recurrent network. They started with empty memory on 1,024 tasks in
+groups of four indistinguishable worlds with incompatible answers.
+Practice followed either the scored rule or an independent rule. We matched
+dense arithmetic including discovery over 4,096 deployments and let
+baselines spend savings on extra predictions. The donor's normalized
+learning-curve area was \TransferArea\%, versus \CompetitorArea\% for
+the development-selected prototype rules, a difference of \AreaContrast{}
+percentage points (paired 95\% interval). At a 50\% accuracy target it
+required \ExtraProbes{} additional interactions on average, capping
+failures at 16. The deficit persisted when the recipients interpreted
+identical histories. A separate comparison on 32 generated AdaExploreBench
+episodes was inconclusive. We find no transfer advantage on this panel.}
+
+\newcommand{\ScopeText}{We test whether six decisions by a small frozen
+language model suffice within a specified instruction set. Our result
+leaves open what a more capable donor could discover with more trials
+or a richer language.}
+
+\newcommand{\SelectionText}{Both panels selected the \ReferenceArm{} rule
+baseline. Its development area was 42.10\%, 0.41 points above Meta-TTL v1.}
+
+\newcommand{\ResultText}{The donor minus IDEA difference at one
+probe was \OneProbe{} points. IDEA led at each later checkpoint.
+The area difference was \AreaContrast{} points.}
+
+\newcommand{\FarText}{The donor failed the transfer criterion on both panels.}
+
+\newcommand{\VariationText}{Tree accounted for the deficit on new
+tasks. Its area difference was \TreeEffect{} points. Shells and wave together averaged
+$+0.55$ points, with each interval spanning zero. The study cannot
+resolve the smaller differences from raw history or Meta-TTL v4.}
+
+\newcommand{\SourceText}{The final choice differed from the first
+proposal by \FirstSource{} points, from the mean proposal by \MeanSource{},
+and from the best observed proposal by \TrialSource{}. All three
+intervals include zero.}
+
+\newcommand{\ThresholdText}{At 50\%, the donor needed \ExtraProbes{} more
+interactions under the cap and missed the target \ExcessFailure{}
+percentage points more often than IDEA.}
+
+\newcommand{\CrossText}{With IDEA's probes fixed, changing how the learner
+encoded, stored and read evidence reduced area. The loss persisted with
+one pass each. Holding IDEA's interpretation fixed instead left the effect
+of changing probes uncertain. The design cannot separate the individual
+memory operations.}
+
+\newcommand{\RetentionText}{Both methods retained information. The gap
+was already present before interference, and the mean losses were similar.}
+
+\newcommand{\NativeText}{Neither calibrated comparison excludes zero.
+All six methods had negative mean calibrated scores. Two episodes per cell
+give little precision for small effects.}
+
+\newcommand{\ConclusionText}{At matched arithmetic cost, the recipients needed
+more practice on average with the donor's procedures than with a simple
+prototype rule. The donor usually submitted an untested program and
+showed no clear improvement over its first proposal on fresh source
+instances. The evidence points to a limitation in discovery itself.}
+
+\newcommand{\ReferenceText}{Neither the area nor the gain difference
+between the two versions of the source prompt rules out zero. The
+blind comparison alone cannot tell us that accurate source feedback
+harmed the donor.}

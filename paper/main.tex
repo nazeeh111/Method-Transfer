@@ -1,0 +1,90 @@
+\documentclass[11pt,letterpaper]{article}
+\input{preamble}
+\input{numbers}
+\input{tables/contrasts}
+\input{tables/costs}
+\input{tables/cross}
+\input{tables/native}
+\input{tables/primary}
+\input{tables/readers}
+\input{tables/followup}
+\input{tables/subsets}
+\input{tables/retention}
+\input{tables/source}
+\input{tables/thresholds}
+
+\input{findings}
+\begin{document}
+\begin{center}
+{\LARGE\bfseries Can a frozen model teach another\\[2pt]how to learn from feedback?\par}
+\end{center}
+\vspace{2pt}
+\begin{abstract}
+\AbstractText
+\end{abstract}
+
+\section{From a useful artifact to a useful procedure}
+A better puzzle solver might know more facts about puzzles. It might also
+choose better experiments. Transferring its notes can conflate the two. A recipient could answer more questions
+immediately because a solution appears in the notes, yet learn no faster
+from its own interactions. Our question concerns the second ability.
+Can a donor discover a way of learning that helps a different model acquire
+a new rule with fewer observations?
+
+Sundaram, Sancaktar and Isola~\cite{acl} let frozen agents organize
+practice and write advice for gameplay. Exchanging the resulting texts
+between two models improved win rates in both directions on PuzzleScript.
+Those results motivate a narrower intervention. We remove the source
+data and the donor at deployment and keep only four decisions about evidence.
+This restricts discovery to a small program space. It also lets us specify
+exactly what transfers, replay each probe and reconstruct the recipient's
+state after every interaction.
+
+Work on learning functions in context~\cite{garg} motivates testing readers
+with an explicit, controllable pretraining distribution. Meta-TTL searches
+for an adaptation policy through repeated interaction~\cite{metav1,metav4}.
+IDEA alternates generating, using and refining hypotheses~\cite{idea}.
+We adapt both approaches to the same numerical interface. The comparison
+also asks whether the donor's source experience adds anything beyond
+what it can propose from its prior alone.
+
+\lead{What would count as transfer?} We require a higher learning curve
+area, a larger gain over cold start and a larger benefit from informative
+practice than the development winner. We compare at a fixed total model
+budget that includes discovery. Balanced incompatible worlds turn the
+third requirement into an exact check on the first. In a second experiment
+we keep the adaptive feedback schedule of AdaExploreBench~\cite{ada},
+which precludes the same identity.
+
+\lead{Scope.} \ScopeText
+\clearpage
+\input{worlds}
+\clearpage
+\input{agents}
+\clearpage
+\input{decision}
+\clearpage
+\input{results}
+\clearpage
+\input{variation}
+\clearpage
+\input{efficiency}
+\clearpage
+\input{mechanism}
+\clearpage
+\input{external}
+\clearpage
+\input{economics}
+\clearpage
+\appendix
+\input{implementation}
+\clearpage
+\input{search}
+\clearpage
+\input{work}
+\clearpage
+\input{exploratory}
+\clearpage
+\input{reproduce}
+\input{references}
+\end{document}

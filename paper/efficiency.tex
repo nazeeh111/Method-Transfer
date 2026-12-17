@@ -1,0 +1,51 @@
+\section{Where the learning signal appears}
+\lead{Returning to the source.} A method might work well in its original
+environment but lose value under a new reader. Alternatively, the source
+trials might fail to improve the procedure in the first place. We distinguish
+these explanations with a diagnostic after discovery. Each submission
+returns to the kernel player on the same 32 new source instances, with
+no opportunity to revise. We also evaluate one uniformly sampled program
+per discovery. Two further comparisons use the donor's first proposal and
+the proposal with the highest observed trial area, breaking ties in trial
+order. No diagnostic enters selection.
+
+\tablehead{Procedures and diagnostic source performance. Distinct counts
+different submitted programs across 12 searches. The last column is the
+source donor minus each method, in percentage points.}\label{tab:source}
+{\small\setlength{\tabcolsep}{3pt}\noindent
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+Method & Distinct & Source area (\%) & Difference (pp)\\
+\midrule
+\RowsSource
+\bottomrule
+\end{tabular*}\par}
+
+In \NovelCount{} of 12 searches the submitted program differed from all five
+proposals tested in that search. Each submission differed from its matched blind control. The contrast
+on fresh source instances was \SourceDelta{} points. \SourceText
+
+\lead{First attainment.} Each threshold is tested against a fresh
+32-question sample at each budget, including cold start. An early crossing
+can be reversed at the next budget. A crossing at the last checkpoint
+and a failure both cost 16 in our capped mean. The failure rate
+distinguishes these outcomes. We cannot infer when a failure would have
+crossed with further practice.
+
+\tablehead{Failures among \TrajectoryCount{} scored-rule trajectories per
+method. Misses at 50\% and 70\% are percentages. We give counts at 90\%
+because all percentages round to 100.0. Capped time charges 16 probes for
+a miss at 50\%. No gain is the percentage finishing at or below cold accuracy.}\label{tab:fail}
+{\small\setlength{\tabcolsep}{3pt}\noindent
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+Method & Miss 50\% & Miss 70\% & Miss 90\% ($n$) & Capped time & No gain\\
+\midrule
+\RowsThresholds
+\bottomrule
+\end{tabular*}\par}
+\smallskip
+\noindent
+\ThresholdText{} Repetitions of the same baseline under different search
+identifiers enter these averages with their intended weight. They do not
+supply additional independent evidence.

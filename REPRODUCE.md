@@ -27,7 +27,7 @@ To verify this with donor files physically absent from the working directory, ru
 PYTHON="$(command -v python)" sh scripts/replay-clean.sh
 ```
 
-This clones the current Git revision into a new directory under ignored `work/`. Its sparse checkout contains the recipient package, weights, one program, meter and two sets of receipts. The script runs both readers on the isolated block in this checkout and again on the entire cohort in a second, explicitly enumerated export with no Git metadata. It uses a fresh home directory, strips inherited credentials and checks for modifications before and after replay. It accepts an optional Git URL and expected SHA to test a remote revision. The Python runtime also rejects donor file opens, donor imports, network connections and subprocesses during play. These checks prevent accidental dependencies. They are not an operating-system security boundary.
+This clones the current Git revision into a new directory under ignored `work/`. Its sparse checkout contains the recipient package, weights, one program, meter and two sets of receipts. The script runs both readers on the isolated block in this checkout and again on the entire cohort in a second, explicitly enumerated export with no Git metadata. It uses a fresh home directory, strips inherited credentials and checks for modifications before and after replay. It accepts an optional Git URL and expected SHA. For example, in a release checkout use `PYTHON="$(command -v python)" sh scripts/replay-clean.sh https://github.com/nazeeh111/Method-Transfer.git "$(git rev-parse HEAD)"`. For an HTTPS source the script requests a blob-filtered clone, disables lazy fetching after checkout and verifies that no local Git object is a donor code or search data blob. Git may report that some objects are absent. A local-path clone omits donor files from its work tree but can have a complete object database. A `verification.json` in the printed directory records the revision, object check, decision digests and recomputed charges. The Python runtime also rejects donor file opens, donor imports, network connections and subprocesses during play. These checks prevent accidental dependencies. They are not an operating-system security boundary.
 
 A smaller option is to extract [the recipient-only archive](output/replay/recipient-only.tar.gz). It includes all 12 unchanged transfer procedures, both readers, their scalar ledgers and the matching action records. Run the two commands above at the root of that export. From the full repository, `python scripts/package_recipient.py --check --replay` compares the packaged bytes with the individual files and then runs the full wave cohorts for both readers and the twelfth program in a fresh directory. Rebuild the archive with `python scripts/package_recipient.py`.
 
@@ -40,14 +40,16 @@ python scripts/receipts.py
 python -m mt.manifest --verify
 python -m mt.rebuild
 python -m scripts.check_panel
+python -m scripts.check_followups
 python -m donor.verify
+python -m donor.reference --verify
 ```
 
 The receipt checker covers exact file membership, all compressed arrays, native replays, program identities and hashes. The task audit regenerates the split, verifies score and control digests, and checks input disjointness. The analysis rebuild verifies the development choice before scoring test actions, independently tallies costs, recomputes all statistics, writes CSVs and produces the figure PDFs and LaTeX tables. Use `python -m mt.rebuild --check` to additionally require byte-identical analysis files on a matching runtime. Different math, font or compression libraries can affect serialization.
 
-The NumPy-only check reads the action archives, regenerates the labels with the public generator, integrates with NumPy's trapezoidal rule and recomputes all 30 paired primary endpoint intervals across the two panels. It uses neither the main estimator nor a model runtime. The additional reselection sensitivity resamples the discoveries jointly and the development and test blocks independently, always choosing a comparator using development only. Paired threshold differences retain failures and charge the last budget for each missed target.
+The NumPy-only check reads the action archives, regenerates the labels with the public generator, integrates with NumPy's trapezoidal rule and recomputes all 30 paired primary endpoint intervals across the two panels. It uses neither the main estimator nor a model runtime. The companion NumPy audit checks the tie, pricing and prompt-matched contrasts, including an independent implementation of the partial-pass allocation. The additional reselection sensitivity resamples the discoveries jointly and the development and test blocks independently, always choosing a comparator using development only. Paired threshold differences retain failures and charge the last budget for each missed target.
 
-The last command re-executes discovery from saved six-way logits. It checks the exact prompt, coupled uniform draws, softmax sampling, source episodes, program decoding and expert selection. It does not rerun Qwen. The calibrated backend repetitions and the from-scratch instructions below cover that separately.
+The last two commands re-execute primary and exploratory discovery from saved six-way logits. They check exact prompts, coupled uniform draws, softmax sampling, source episodes, program decoding and expert selection. They do not rerun Qwen. The calibrated backend repetitions and the from-scratch instructions below cover that separately.
 
 ## 3. Compile the submission
 
@@ -64,7 +66,7 @@ The experimental CLIs resume completed receipts. For a fresh run use a **separat
 ```sh
 mkdir -p work
 new=$(mktemp -d "$PWD/work/from-source-XXXXXX")
-git archive HEAD mt donor external tests scripts paper requirements.txt splits.json protocol.md pytest.ini | tar -xf - -C "$new"
+git archive HEAD mt donor external tests scripts paper requirements.txt splits.json protocol.md POST_ANALYSIS.md pytest.ini | tar -xf - -C "$new"
 cd "$new"
 mkdir -p work
 python -m mt.pretrain
@@ -91,6 +93,8 @@ python -m donor.calibrate
 python -m donor.calibrate --out evidence/backend_repeat.json
 python -m donor.verify
 python -m donor.replicate --start 0 --stop 1
+python -m donor.reference
+python -m donor.reference --verify
 ```
 
 The GGUF SHA-256 is `7f4030143c1c477224c5434f8272c662a8b042079a0a584f0a27a1684fe2e1fa`. The build command may place the shared libraries in a platform-specific output directory. Set `LLAMA_LIB` accordingly. We used a CPU-only build with four backend threads. A different backend, quantization or even reduction order may change sampled programs. Check intermediate results against the released traces before comparing scores.
@@ -115,7 +119,12 @@ python -m mt.precision
 python -m mt.sensitivity
 python -m mt.terminal
 python -m donor.probe_source
+python -m mt.tie_check
+python -m mt.readout_sensitivity
+python -m mt.reference_feedback
 ```
+
+The last three recipient checks implement the [exploratory follow-up](POST_ANALYSIS.md). They never replace results of the main study. `mt.tie_check` probes the effect of the index preference on ties for second place. It expects NumPy 2.3.5 on the reference platform. `mt.readout_sensitivity` checkpoints one exam at a time. It extends both the ensemble sweep and fixed stopping budgets to the full set of blocks. `mt.reference_feedback` plays the unchanged exports from the additional donor condition, reusing identical deterministic deployments when available. `donor.reference` and `mt.reference_feedback` keep the primary filenames inside a separate `evidence/reference_feedback/` directory. Only the primary comparator is used in scoring. To reproduce just the original experiment, use [the earlier release of primary data and code](https://github.com/nazeeh111/Method-Transfer/tree/1eafdd2a6c54a2768739b0382648a9b8e61e912d).
 
 The terminal sensitivity reuses verified probe histories to give the two search-free methods the full reinvestment allowance on a single exam at a time. Each entry in `results/terminal.csv` represents a separate fixed stopping budget. Prices in `results/terminal.json` retain the original development stage.
 
@@ -135,6 +144,10 @@ Keep carry and reset in different processes. The source diagnostic evaluates eac
 | [evidence/selection.json](evidence/selection.json) | Comparator selection using development files only |
 | [evidence/costs.json](evidence/costs.json) | Per-method deployment charges, reader shapes, unique execution totals |
 | [results/resources.json](results/resources.json) | Physical study records by stage, pretraining and API expenditure |
+| [evidence/readout](evidence/readout), [results/repricing.csv](results/repricing.csv) | Full-panel prediction prefixes and contrasts at alternative prices |
+| [results/ties.json](results/ties.json) | Top-two cutoff counts, changed decisions and opposite index rule |
+| [results/reference_feedback.json](results/reference_feedback.json) | Prompt-matched control, paired contrasts and logical charges |
+| [results/additional_resources.json](results/additional_resources.json) | Additional metered work and combined physical inference totals |
 | [results](results) | Recomputed estimates and machine-readable figures |
 
 The axes of a test action array are practice condition, world, checkpoint and fresh case. Practice index 0 denotes informative feedback after undoing the randomized copy assignment. A world's index is four times the block index plus the label rotation. Probe indices use the same first two axes followed by time. The memory, selected inputs and utilities stored for diagnostics use the first eight matched blocks. The reader never receives the score table or references to these directories.

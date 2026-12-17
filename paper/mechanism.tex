@@ -1,0 +1,58 @@
+\section{Probe choice, interpretation and retention}
+We recorded the chosen inputs and four replies at each practice step.
+On the first eight matched blocks per family, both readers rebuilt the
+histories under each procedure. This gives 256 trajectories per search
+for each crossed condition. A replay cannot query the environment.
+The interpretation side includes feedback encoding, memory management
+and readout. The probe side includes the entire adaptive choice sequence.
+
+\lead{Crossed histories.} Let $A_{pi}$ denote area when $p$ produced the
+history and $i$ interpreted it. Index 0 denotes \ReferenceArm{} and 1
+denotes the donor. Holding the interpreter at 0 isolates the effect of the
+donor's chosen observations on that interpreter. Reversing the substitution
+holds the data fixed. The interaction measures departure from additivity.
+\[
+ 100\begin{pmatrix} A_{00}&A_{01}\\ A_{10}&A_{11}\end{pmatrix}
+ =\begin{pmatrix}\PairedBase&\CrossInterpret\\\CrossProbe&\PairedSource\end{pmatrix},
+ \qquad J=A_{11}-A_{10}-A_{01}+A_{00}.
+\]
+
+\tablehead{Paired area changes from the comparator diagonal, in points.
+The matched column keeps extra prediction passes with the interpreter.
+The last column gives both interpreters one pass.}\label{tab:cross}
+{\small\setlength{\tabcolsep}{2pt}\noindent
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrr@{}}
+\toprule
+Change & Matched readout & One pass \\
+\midrule
+\RowsCross
+\bottomrule
+\end{tabular*}\par}
+\smallskip
+\noindent
+All 638,976 distinct diagonal action checks matched. Reusing IDEA
+across searches gives \MatchedActions{} weighted checks. \CrossText
+
+\lead{Retention.} Using one pass for each method, we scored 32 unused
+cases from the actual final memory.
+One copy was serialized immediately. Another processed two probes on each
+of two new tasks, sharing the same eight slots. A fresh process loaded
+only the frozen reader, program and one memory snapshot per condition.
+It received the same unused cases. The comparison with erased memory
+measures how much task-specific information remained. The immediate
+comparison checks whether serialization changed the predictions.
+
+\tablehead{Accuracy in percent. Loss is immediate minus after interference.
+Retained is after interference minus erased, in percentage points.}\label{tab:retain}
+{\small\setlength{\tabcolsep}{2pt}\noindent
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+Method & Reset & After & Erased & Loss (pp) & Retained (pp)\\
+\midrule
+\RowsRetention
+\bottomrule
+\end{tabular*}\par}
+\smallskip
+\noindent
+Reset alone recovered every immediate prediction. After interference
+the source donor minus IDEA difference was \RetainedDelta{} points. \RetentionText
