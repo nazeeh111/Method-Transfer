@@ -66,8 +66,9 @@ def tables(
         v = stats[m]["thresholds"]
         thresholds.append(
             [name]
-            + [f"{v[str(q)]['failure']['mean'] * 100:.1f}" for q in (0.5, 0.7, 0.9)]
+            + [f"{v[str(q)]['failure']['mean'] * 100:.1f}" for q in (0.5, 0.7)]
             + [
+                f"{v['0.9']['failed']:,}",
                 f"{v['0.5']['capped_interactions']['mean']:.2f}",
                 f"{stats[m]['final_no_gain']['mean'] * 100:.1f}",
             ]
@@ -250,16 +251,25 @@ def tables(
     csvfile(results, "terminal", fixed_rows)
     second = load(results / "sensitivity_repeat.json")
     saved = p["comparisons"][winner]["paired_thresholds"]["0.5"]["interactions_saved"]
+    misses = p["comparisons"][winner]["paired_thresholds"]["0.5"]["failures_prevented"]
     overhead = resource["stages"]["profile"]["outside_forward_fraction"].values()
     values = {
         "TerminalRaw": ci(terminal["raw"]["integrated_delta"], True),
         "TerminalIdea": ci(terminal["idea"]["integrated_delta"], True),
         "OtherLow": f"{100 * min(overhead):.1f}",
         "OtherHigh": f"{100 * max(overhead):.1f}",
-        "Saved": "$" + f"{saved['mean']:+.2f} [{saved['low']:.2f}, {saved['high']:.2f}]" + "$",
-        "FewerFailures": ci(
-            p["comparisons"][winner]["paired_thresholds"]["0.5"]["failures_prevented"], True
+        "ExtraProbes": "$"
+        + f"{-saved['mean']:.2f}"
+        + r"\;["
+        + f"{-saved['high']:.2f}, {-saved['low']:.2f}]"
+        + "$",
+        "ExcessFailure": ci(
+            {"mean": -misses["mean"], "low": -misses["high"], "high": -misses["low"]}
         ),
+        "TrajectoryCount": f"{candidate['thresholds']['0.9']['attempts']:,}",
+        "ProbeEffect": ci(cross["matched"]["probe"], True),
+        "ReadEffect": ci(cross["matched"]["interpreter"], True),
+        "TreeEffect": ci(p["comparisons"][winner]["by_family"]["tree"]["area"], True),
         "ReferenceArm": NAMES[winner],
         "OriginalArm": NAMES[base],
         "PrimaryGate": "passed" if p["supported"] and far["supported"] else "failed",

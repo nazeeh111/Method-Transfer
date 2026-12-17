@@ -1,0 +1,1 @@
+{"api_usd":0,"cpu":0.05688300000000002,"family":"tree","macs":559153152,"model":"attention","predictions":3072,"reset_exact":true,"seconds":0.8066986669873586,"sha256":"9e6df9f500e23766e14648a986fdfbf3fdc8cac49a98365a1906ca5a84a4d322","source_sha":"6284e28bd88f1cfb7d0fe720877452ee8a6083328cf4ae799babb68854dcb1b3","tag":"attention-5114-0"}

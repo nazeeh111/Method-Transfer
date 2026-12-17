@@ -27,14 +27,14 @@ OUT = Path("evidence/sweep")
 
 
 @t.inference_mode()
-def prefixes(reader, code, mem, x):
+def prefixes(reader, code, mem, x, passes=MANY):
     """Every prefix, including the single-pass condition. No adaptive stopping."""
     z = view(code, mem, x)
     b, n = x.shape[:2]
     scores = np.zeros((b, n, ACT), np.float64)
     actions = []
     seconds = []
-    for j in range(MANY):
+    for j in range(passes):
         start = time.process_time()
         if j:
             feat, sign, a, inv = reader.transform(j)
